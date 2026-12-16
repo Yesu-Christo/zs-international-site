@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" role="img" aria-label="ZS International logo">
+  <defs>
+    <linearGradient id="zsZ" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#E8102E"/>
+      <stop offset="0.28" stop-color="#C2187A"/>
+      <stop offset="0.5" stop-color="#2A4FD6"/>
+      <stop offset="0.72" stop-color="#F0561B"/>
+      <stop offset="0.86" stop-color="#F7C21A"/>
+      <stop offset="1" stop-color="#25A84A"/>
+    </linearGradient>
+    <linearGradient id="zsS" x1="0" y1="0" x2="0.2" y2="1">
+      <stop offset="0" stop-color="#E8102E"/>
+      <stop offset="0.3" stop-color="#9A1C8E"/>
+      <stop offset="0.55" stop-color="#2A4FD6"/>
+      <stop offset="0.8" stop-color="#3B6FE0"/>
+      <stop offset="1" stop-color="#8E8AA8"/>
+    </linearGradient>
+    <linearGradient id="zsArc" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1F9D48"/>
+      <stop offset="0.35" stop-color="#21A6A0"/>
+      <stop offset="0.6" stop-color="#2F6BE0"/>
+      <stop offset="0.82" stop-color="#2A3FB8"/>
+      <stop offset="1" stop-color="#E0123A"/>
+    </linearGradient>
+  </defs>
+  <!-- globe -->
+  <g fill="none" stroke="#2E62D9" stroke-width="3.2" opacity="0.95">
+    <circle cx="122" cy="102" r="58"/>
+    <ellipse cx="122" cy="102" rx="22" ry="58"/>
+    <ellipse cx="122" cy="102" rx="42" ry="58"/>
+    <path d="M70 76 Q122 66 174 76M64 102 H180M70 128 Q122 138 174 128"/>
+  </g>
+  <!-- Z -->
+  <path fill="url(#zsZ)" stroke="#fff" stroke-width="3" stroke-linejoin="round"
+        d="M56 24 H138 L88 152 H126 L132 136 H142 L136 174 H48 L100 46 H72 L66 62 H56 Z"/>
+  <!-- S -->
+  <path fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"
+        d="M196 50 C190 28 146 24 146 54 C146 84 198 84 198 118 C198 158 150 170 134 146"/>
+  <path fill="none" stroke="url(#zsS)" stroke-width="16" stroke-linecap="round"
+        d="M196 50 C190 28 146 24 146 54 C146 84 198 84 198 118 C198 158 150 170 134 146"/>
+  <!-- swoosh -->
+  <path fill="url(#zsArc)" stroke="#fff" stroke-width="2"
+        d="M10 132 C 60 92, 150 78, 232 110 C 156 92, 74 102, 10 132 Z"/>
+</svg>

@@ -1,0 +1,253 @@
+/* ZS International — shared company + catalogue data (demo).
+   Prices, stock and specs are DEMO values pending confirmation from ZS International. */
+window.ZS = window.ZS || {};
+
+ZS.company = {
+  name: "ZS International Limited",
+  short: "ZS International",
+  tagline: "ZS for your success!",
+  about:
+    "ZS International Limited is a professional building material provider in Ejisu – Kumasi, offering complete solutions in steel material, processing of steel material, construction machinery and paints, as well as professional steel structure building.",
+  philosophy: ["Quick response", "Efficient development", "Quality service"],
+  phone: "0545811111",
+  phoneIntl: "+233545811111",
+  phoneDisplay: "054 581 1111",
+  salesLines: [
+    { label: "Sales line 2", display: "020 140 5477", intl: "+233201405477" },
+    { label: "Sales line 3", display: "050 388 9454", intl: "+233503889454" },
+  ],
+  whatsapp: "233545811111",
+  email: "sales@zsinternational.com.gh",
+  address: "PGC6+3X7, Kumasi – Ejisu Rd, Kumasi, Ghana",
+  plusCode: "PGC6+3X7 Kumasi",
+  mapEmbed: "https://www.google.com/maps?q=PGC6%2B3X7%2C%20Kumasi%2C%20Ghana&z=16&output=embed",
+  mapLink: "https://www.google.com/maps/search/?api=1&query=PGC6%2B3X7%2C%20Kumasi%2C%20Ghana",
+  hours: [
+    ["Monday – Friday", "7:30 am – 5:30 pm"],
+    ["Saturday", "8:00 am – 4:00 pm"],
+    ["Sunday", "Closed"],
+  ],
+  socials: {
+    facebook: "#", instagram: "#", tiktok: "#", linkedin: "#", youtube: "#", x: "#",
+  },
+};
+
+ZS.categories = [
+  { id: "roofing", name: "Roofing Sheets", blurb: "IBR, long-span, corrugated, self-lock and step-tile profiles in long-lasting colour-coated and aluzinc finishes, cut to your length.", image: "assets/img/products/roof-ibr.webp", icon: "roof" },
+  { id: "structural", name: "Structural Steel", blurb: "H-beams, I-beams, angles, flats and plates for frames, columns, rafters and heavy foundations.", image: "assets/img/products/h-beam.webp", icon: "beam" },
+  { id: "purlins", name: "Purlins & Hollow Sections", blurb: "C and Z purlins, square and rectangular tubes and galvanised pipes for roof structures and fabrication.", image: "assets/img/products/c-purlin.webp", icon: "tube" },
+  { id: "paints", name: "Paints & Coatings", blurb: "Authorised 3TREES paints: interior emulsions, weatherproof exteriors, enamels, primers and waterproofing.", image: "assets/img/products/paint-emulsion.webp", icon: "paint" },
+  { id: "machinery", name: "Construction Machinery", blurb: "Excavators, wheel loaders and roll-forming machines for sale or hire, with operator support.", image: "assets/img/photos/excavator.webp", icon: "machine" },
+];
+
+ZS.services = [
+  { id: "rollforming", name: "Roofing Sheet Roll-Forming", text: "On-site roll-forming lines produce IBR, long-span, corrugated, self-lock and step-tile sheets cut precisely to your roof measurements, so there is less waste and fewer joints.", image: "assets/img/photos/roofing-install.webp" },
+  { id: "processing", name: "Steel Processing", text: "Cutting, drilling, punching, bending and welding of beams, purlins, plates and tubes to your drawings, ready to install when it arrives on site.", image: "assets/img/photos/welding.webp" },
+  { id: "structures", name: "Steel Structure Building", text: "Design, fabrication and erection of warehouses, factories, showrooms, steel houses and portal frames, from foundation bolts to the final roof sheet.", image: "assets/img/photos/steel-erection.webp" },
+  { id: "machinery", name: "Machinery Sales & Hire", text: "Excavators, wheel loaders and other equipment for sale or hire, with trained operators available for earthworks and site preparation.", image: "assets/img/photos/excavator-site.webp" },
+  { id: "paints", name: "Paint Supply & Colour Advice", text: "Interior, exterior and protective coatings with colour matching and quantity estimates for homes, estates and industrial steelwork.", image: "assets/img/photos/paint-cans.webp" },
+  { id: "delivery", name: "Delivery Across Ghana", text: "Our trucks deliver long sheets and heavy steel from Kumasi to sites across Ashanti and the rest of Ghana, scheduled around your build.", image: "assets/img/photos/cranes-site.webp" },
+];
+
+ZS.colours = [
+  { id: "brick", name: "Brick Red", hex: "#8B2A1A" },
+  { id: "red", name: "Signal Red", hex: "#B3201B" },
+  { id: "blue", name: "Royal Blue", hex: "#1F3F8F" },
+  { id: "green", name: "Forest Green", hex: "#1F5E37" },
+  { id: "charcoal", name: "Charcoal", hex: "#2E3236" },
+  { id: "white", name: "Off White", hex: "#E7E5DE" },
+  { id: "silver", name: "Aluzinc Silver", hex: "#B9BEC4" },
+];
+
+const gauges = [
+  { id: "0.30", label: "0.30 mm", f: 1.0 },
+  { id: "0.35", label: "0.35 mm", f: 1.16 },
+  { id: "0.40", label: "0.40 mm", f: 1.32 },
+  { id: "0.45", label: "0.45 mm", f: 1.5 },
+];
+
+ZS.products = [
+  // ---------------- Roofing
+  { id: "roof-ibr", sku: "RS-IBR", name: "IBR Roofing Sheet", category: "roofing", image: "assets/img/products/roof-ibr.webp", model: "assets/models/roof-ibr.glb",
+    price: 68, unit: "per metre", stock: 4200, reorder: 800, featured: true, badge: "Best seller",
+    short: "Bold trapezoidal ribs for strong, clean, modern roofs on homes, schools and warehouses.",
+    desc: "Inverted Box Rib (IBR) sheets have deep trapezoidal ribs that carry water fast and span further between purlins. They suit low-pitch roofs, cladding and industrial buildings, and are cut to the exact length of every roof slope.",
+    specs: { "Cover width": "686 mm", "Rib height": "34 mm", "Minimum pitch": "5°", "Coating": "Colour-coated aluzinc (AZ100)", "Lengths": "Cut to size, up to 12 m" },
+    options: { colour: ["brick", "blue", "charcoal", "green", "red", "silver"], gauge: gauges } },
+  { id: "roof-longspan", sku: "RS-LSP", name: "Long-Span Aluzinc Sheet", category: "roofing", image: "assets/img/products/roof-longspan.webp", model: "assets/models/roof-longspan.glb",
+    price: 62, unit: "per metre", stock: 5100, reorder: 800, featured: true,
+    short: "One continuous sheet from ridge to gutter, no end laps, no leaks.",
+    desc: "Long-span sheets are roll-formed in one piece for the full length of the roof, removing end laps where leaks usually start. A wide-pan trapezoid profile gives a clean, architectural finish.",
+    specs: { "Cover width": "1000 mm", "Rib height": "28 mm", "Minimum pitch": "4°", "Coating": "AZ150 aluzinc, colour-coated", "Lengths": "Cut to size, up to 15 m" },
+    options: { colour: ["brick", "blue", "white", "green", "charcoal", "silver"], gauge: gauges } },
+  { id: "roof-corrugated", sku: "RS-COR", name: "Corrugated Roofing Sheet", category: "roofing", image: "assets/img/products/roof-corrugated.webp", model: "assets/models/roof-corrugated.glb",
+    price: 52, unit: "per metre", stock: 6300, reorder: 1000,
+    short: "The classic wave profile, economical and easy to install.",
+    desc: "Traditional sinusoidal corrugated sheets are economical, flexible and easy to fix. They are ideal for residential roofs, extensions, fencing and agricultural buildings.",
+    specs: { "Cover width": "762 mm", "Corrugation pitch": "76 mm", "Minimum pitch": "10°", "Coating": "Galvanised or colour-coated", "Lengths": "Standard 2.4–3.6 m or cut to size" },
+    options: { colour: ["silver", "green", "red", "blue"], gauge: gauges } },
+  { id: "roof-selflock", sku: "RS-SLK", name: "Self-Lock Roofing Sheet", category: "roofing", image: "assets/img/products/roof-selflock.webp", model: "assets/models/roof-selflock.glb",
+    price: 84, unit: "per metre", stock: 2600, reorder: 500, featured: true, badge: "No exposed screws",
+    short: "Concealed-fix standing seam profile, sleek and leak-resistant.",
+    desc: "Self-lock sheets clip over hidden brackets, so no screws pierce the roof. The result is a sleek, premium standing-seam look with excellent weather tightness, ideal for showrooms, villas and modern estates.",
+    specs: { "Cover width": "380 mm", "Seam height": "50 mm", "Fixing": "Concealed clips", "Coating": "Colour-coated aluzinc", "Lengths": "Cut to size" },
+    options: { colour: ["charcoal", "red", "green", "blue", "brick"], gauge: gauges.slice(1) } },
+  { id: "roof-steptile", sku: "RS-STP", name: "Step Tile Roofing Sheet", category: "roofing", image: "assets/img/products/roof-steptile.webp", model: "assets/models/roof-steptile.glb",
+    price: 78, unit: "per metre", stock: 3100, reorder: 600,
+    short: "The elegance of clay tiles with the strength of steel.",
+    desc: "Step-tile sheets are pressed to look like classic roof tiles, giving homes a premium tiled appearance at a fraction of the weight and installation time.",
+    specs: { "Cover width": "1000 mm", "Step length": "350 mm", "Minimum pitch": "12°", "Coating": "Colour-coated aluzinc", "Lengths": "Multiples of 350 mm" },
+    options: { colour: ["brick", "charcoal", "blue", "green"], gauge: gauges.slice(1) } },
+  { id: "coil-ppgi", sku: "CL-PPG", name: "Colour-Coated Steel Coil", category: "roofing", image: "assets/img/products/colour-coils.webp",
+    price: 0, unit: "per tonne", stock: 38, reorder: 10, quoteOnly: true,
+    short: "PPGI / PPGL coils for fabricators and roll-forming partners.",
+    desc: "Pre-painted galvanised and aluzinc coils supplied to fabricators, roll-formers and partner workshops. Price on request depending on gauge, coating and tonnage.",
+    specs: { "Widths": "914 / 1000 / 1220 mm", "Thickness": "0.25–0.60 mm", "Coil weight": "3–6 t", "Substrate": "GI / GL" },
+    options: { colour: ["red", "blue", "green", "white", "charcoal"] } },
+
+  // ---------------- Structural
+  { id: "h-beam", sku: "ST-HB", name: "H-Beam (Wide Flange)", category: "structural", image: "assets/img/products/h-beam.webp", model: "assets/models/h-beam.glb",
+    price: 1850, unit: "per 6 m length", stock: 340, reorder: 60, featured: true, badge: "Heavy duty",
+    short: "Wide-flange columns and rafters for warehouses and multi-storey frames.",
+    desc: "Hot-rolled H-beams have wide, parallel flanges that carry heavy loads in columns, rafters and crane beams. Supplied in 6 m and 12 m lengths and cut or drilled to your drawings.",
+    specs: { "Grade": "Q235B / Q345B", "Standard lengths": "6 m, 12 m", "Finish": "Hot-rolled black / red-oxide primed", "Processing": "Cutting, drilling, base-plate welding" },
+    options: { size: [ { id: "100", label: "100 × 100", f: 1 }, { id: "150", label: "150 × 150", f: 1.9 }, { id: "200", label: "200 × 200", f: 3.0 }, { id: "250", label: "250 × 250", f: 4.4 }, { id: "300", label: "300 × 300", f: 6.0 } ] } },
+  { id: "i-beam", sku: "ST-IB", name: "I-Beam (IPE)", category: "structural", image: "assets/img/products/i-beam.webp", model: "assets/models/i-beam.glb",
+    price: 1450, unit: "per 6 m length", stock: 280, reorder: 50,
+    short: "Narrow-flange beams for floors, lintels and roof girders.",
+    desc: "I-beams with tapered flanges are efficient in bending, which makes them the go-to section for floor joists, lintels, girders and bridges.",
+    specs: { "Grade": "Q235B", "Standard lengths": "6 m, 12 m", "Finish": "Hot-rolled", "Sizes": "IPE 100 – IPE 300" },
+    options: { size: [ { id: "100", label: "IPE 100", f: 1 }, { id: "160", label: "IPE 160", f: 1.9 }, { id: "200", label: "IPE 200", f: 2.6 }, { id: "300", label: "IPE 300", f: 4.9 } ] } },
+  { id: "angle-bar", sku: "ST-AB", name: "Angle Bar", category: "structural", image: "assets/img/products/angle-bar.webp", model: "assets/models/angle-bar.glb",
+    price: 210, unit: "per 6 m length", stock: 1200, reorder: 200,
+    short: "Equal-leg angles for bracing, frames, gates and trusses.",
+    desc: "Equal-leg angle bars are versatile for bracing, trusses, gate frames, shelving and general fabrication.",
+    specs: { "Grade": "Q235", "Length": "6 m", "Sizes": "25 × 25 to 100 × 100 mm", "Thickness": "3–10 mm" },
+    options: { size: [ { id: "40", label: "40 × 40 × 4", f: 1 }, { id: "50", label: "50 × 50 × 5", f: 1.5 }, { id: "75", label: "75 × 75 × 6", f: 2.6 }, { id: "100", label: "100 × 100 × 8", f: 4.4 } ] } },
+  { id: "flat-bar", sku: "ST-FB", name: "Flat Bar", category: "structural", image: "assets/img/products/flat-bar.webp", model: "assets/models/flat-bar.glb",
+    price: 150, unit: "per 6 m length", stock: 900, reorder: 150,
+    short: "Mild-steel flats for brackets, base plates and burglar-proofing.",
+    desc: "Mild-steel flat bars for brackets, stiffeners, base plates, railings and burglar-proof work.",
+    specs: { "Grade": "Q235", "Length": "6 m", "Widths": "20–150 mm", "Thickness": "3–12 mm" },
+    options: { size: [ { id: "40x5", label: "40 × 5", f: 1 }, { id: "50x6", label: "50 × 6", f: 1.4 }, { id: "75x8", label: "75 × 8", f: 2.4 }, { id: "100x10", label: "100 × 10", f: 3.8 } ] } },
+  { id: "steel-plate", sku: "ST-PL", name: "Mild Steel Plate", category: "structural", image: "assets/img/products/steel-plate.webp", model: "assets/models/steel-plate.glb",
+    price: 1150, unit: "per sheet", stock: 160, reorder: 30,
+    short: "Hot-rolled plates for base plates, tanks, ramps and fabrication.",
+    desc: "Hot-rolled mild steel plates in standard 1.22 × 2.44 m sheets, cut to size for base plates, gussets, tanks and heavy fabrication.",
+    specs: { "Sheet size": "1220 × 2440 mm", "Thickness": "2–20 mm", "Grade": "Q235B / A36", "Cutting": "Guillotine / plasma to size" },
+    options: { size: [ { id: "3", label: "3 mm", f: 1 }, { id: "6", label: "6 mm", f: 1.95 }, { id: "10", label: "10 mm", f: 3.2 }, { id: "12", label: "12 mm", f: 3.9 } ] } },
+
+  // ---------------- Purlins & hollow
+  { id: "c-purlin", sku: "PU-C", name: "C Purlin (Galvanised)", category: "purlins", image: "assets/img/products/c-purlin.webp", model: "assets/models/c-purlin.glb",
+    price: 240, unit: "per 6 m length", stock: 2100, reorder: 300, featured: true,
+    short: "Lightweight, rust-resistant roof and wall purlins.",
+    desc: "Cold-formed galvanised C purlins carry roof sheets and wall cladding on steel and timber structures. They are light, straight and rust-resistant, and can be pre-punched for quick bolting.",
+    specs: { "Material": "Hot-dip galvanised Z275", "Lengths": "6 m or cut to size", "Thickness": "1.5–3.0 mm", "Punching": "On request" },
+    options: { size: [ { id: "100", label: "C100 × 50", f: 1 }, { id: "150", label: "C150 × 65", f: 1.45 }, { id: "200", label: "C200 × 75", f: 1.9 } ] } },
+  { id: "z-purlin", sku: "PU-Z", name: "Z Purlin (Galvanised)", category: "purlins", image: "assets/img/products/z-purlin.webp", model: "assets/models/z-purlin.glb",
+    price: 265, unit: "per 6 m length", stock: 1500, reorder: 250,
+    short: "Lapping Z sections for long, continuous roof spans.",
+    desc: "Z purlins nest and overlap at supports, which makes them stiffer and more economical over long, multi-bay warehouse roofs.",
+    specs: { "Material": "Hot-dip galvanised Z275", "Lengths": "6–12 m", "Thickness": "1.8–3.0 mm", "Use": "Continuous multi-span roofs" },
+    options: { size: [ { id: "150", label: "Z150", f: 1 }, { id: "200", label: "Z200", f: 1.35 }, { id: "250", label: "Z250", f: 1.7 } ] } },
+  { id: "square-tube", sku: "HS-SQ", name: "Square Hollow Section", category: "purlins", image: "assets/img/products/square-tube.webp", model: "assets/models/square-tube.glb",
+    price: 185, unit: "per 6 m length", stock: 2600, reorder: 400,
+    short: "Box sections for gates, trusses, frames and furniture.",
+    desc: "Square hollow sections give clean lines and good strength in every direction, which suits gates, trusses, canopies, frames and steel furniture.",
+    specs: { "Finish": "Black or galvanised", "Length": "6 m", "Sizes": "25 × 25 to 100 × 100 mm", "Wall": "1.2–4.0 mm" },
+    options: { size: [ { id: "25", label: "25 × 25", f: 1 }, { id: "40", label: "40 × 40", f: 1.5 }, { id: "50", label: "50 × 50", f: 1.9 }, { id: "75", label: "75 × 75", f: 3.1 }, { id: "100", label: "100 × 100", f: 4.3 } ] } },
+  { id: "rect-tube", sku: "HS-RT", name: "Rectangular Hollow Section", category: "purlins", image: "assets/img/products/rect-tube.webp", model: "assets/models/rect-tube.glb",
+    price: 210, unit: "per 6 m length", stock: 1800, reorder: 300,
+    short: "Rectangular box sections for lintels, rafters and frames.",
+    desc: "Rectangular hollow sections are stiff in one direction, which makes them efficient as rafters, lintels, purlins and fabricated frames.",
+    specs: { "Finish": "Black or galvanised", "Length": "6 m", "Sizes": "40 × 20 to 150 × 50 mm", "Wall": "1.2–4.0 mm" },
+    options: { size: [ { id: "50x25", label: "50 × 25", f: 1 }, { id: "75x50", label: "75 × 50", f: 1.7 }, { id: "100x50", label: "100 × 50", f: 2.2 }, { id: "150x50", label: "150 × 50", f: 3.0 } ] } },
+  { id: "round-pipe", sku: "HS-GP", name: "Galvanised Round Pipe", category: "purlins", image: "assets/img/products/round-pipe.webp", model: "assets/models/round-pipe.glb",
+    price: 230, unit: "per 6 m length", stock: 1400, reorder: 250,
+    short: "GI pipes for scaffolding, handrails, posts and plumbing.",
+    desc: "Hot-dip galvanised round pipes for scaffolding, handrails, fencing posts, structures and water lines.",
+    specs: { "Finish": "Hot-dip galvanised", "Length": "6 m", "Sizes": "½\" – 6\"", "Wall": "1.5–4.5 mm" },
+    options: { size: [ { id: "1", label: "1\"", f: 1 }, { id: "1.5", label: "1½\"", f: 1.5 }, { id: "2", label: "2\"", f: 2.0 }, { id: "4", label: "4\"", f: 3.9 } ] } },
+
+  // ---------------- Paints (3TREES)
+  { id: "paint-emulsion", sku: "PT-EMU", name: "3TREES Interior Emulsion", brand: "3TREES", category: "paints", image: "assets/img/products/paint-emulsion.webp",
+    price: 420, unit: "per 20 L bucket", stock: 210, reorder: 40, featured: true,
+    short: "Smooth, low-odour matt finish for living rooms, offices and bedrooms.",
+    desc: "A low-odour, easy-wash interior emulsion with excellent coverage and a smooth matt finish. Tintable to hundreds of colours in-store.",
+    specs: { "Finish": "Matt", "Coverage": "10–12 m² per litre per coat", "Drying": "Touch dry in 1 hour", "Clean-up": "Water" },
+    options: { size: [ { id: "5", label: "5 L", f: 0.3 }, { id: "20", label: "20 L", f: 1 } ] } },
+  { id: "paint-exterior", sku: "PT-EXT", name: "3TREES Weatherproof Exterior", brand: "3TREES", category: "paints", image: "assets/img/products/paint-exterior.webp",
+    price: 560, unit: "per 20 L bucket", stock: 160, reorder: 30, badge: "UV & rain resistant",
+    short: "Long-life exterior wall paint that resists sun, rain and mildew.",
+    desc: "An acrylic exterior finish built for West African weather: UV-stable colour, rain shedding and anti-mildew protection for facades and fences.",
+    specs: { "Finish": "Low sheen", "Coverage": "8–10 m² per litre per coat", "Resistance": "UV, alkali, mildew", "Recoat": "4 hours" },
+    options: { size: [ { id: "5", label: "5 L", f: 0.3 }, { id: "20", label: "20 L", f: 1 } ] } },
+  { id: "paint-gloss", sku: "PT-GLS", name: "3TREES Gloss Enamel", brand: "3TREES", category: "paints", image: "assets/img/products/paint-gloss.webp",
+    price: 190, unit: "per 4 L tin", stock: 240, reorder: 40,
+    short: "Hard-wearing high-gloss enamel for doors, gates and metalwork.",
+    desc: "A tough high-gloss enamel for wood and metal: doors, windows, gates, railings and machinery.",
+    specs: { "Finish": "High gloss", "Coverage": "12 m² per litre", "Surfaces": "Wood, metal", "Thinning": "Solvent" },
+    options: { size: [ { id: "1", label: "1 L", f: 0.28 }, { id: "4", label: "4 L", f: 1 } ] } },
+  { id: "paint-primer", sku: "PT-RXP", name: "Red Oxide Steel Primer", category: "paints", image: "assets/img/products/paint-primer.webp",
+    price: 165, unit: "per 4 L tin", stock: 300, reorder: 50,
+    short: "Anti-corrosion primer for beams, purlins and all structural steel.",
+    desc: "A fast-drying anti-corrosion primer for structural steel. We also prime beams and purlins in our workshop before delivery on request.",
+    specs: { "Finish": "Matt", "Coverage": "8 m² per litre", "Drying": "30 minutes", "Use": "Structural steel, purlins, gates" },
+    options: { size: [ { id: "4", label: "4 L", f: 1 }, { id: "20", label: "20 L", f: 4.5 } ] } },
+  { id: "paint-waterproof", sku: "PT-WPF", name: "3TREES Waterproof Coating", brand: "3TREES", category: "paints", image: "assets/img/products/paint-waterproof.webp",
+    price: 480, unit: "per 20 kg pail", stock: 90, reorder: 20,
+    short: "Flexible waterproofing for roofs, slabs, bathrooms and tanks.",
+    desc: "A flexible, crack-bridging waterproof membrane for concrete slabs, flat roofs, bathrooms, balconies and water tanks.",
+    specs: { "Type": "Polymer cement / acrylic", "Coverage": "1–1.5 kg per m²", "Coats": "2", "Use": "Slabs, roofs, wet areas" },
+    options: { size: [ { id: "5", label: "5 kg", f: 0.3 }, { id: "20", label: "20 kg", f: 1 } ] } },
+  { id: "paint-texture", sku: "PT-TXT", name: "3TREES Texture Coat", brand: "3TREES", category: "paints", image: "assets/img/products/paint-texture.webp",
+    price: 510, unit: "per 25 kg pail", stock: 70, reorder: 15,
+    short: "Decorative textured finish that hides wall imperfections.",
+    desc: "A decorative textured exterior coating that hides hairline cracks and surface defects with a durable, stone-like finish.",
+    specs: { "Finish": "Textured", "Coverage": "1.5–2 kg per m²", "Application": "Roller / trowel / spray" },
+    options: { size: [ { id: "25", label: "25 kg", f: 1 } ] } },
+
+  // ---------------- Machinery
+  { id: "excavator", sku: "MC-EXC", name: "Hydraulic Excavator (20–25 t)", category: "machinery", image: "assets/img/photos/excavator.webp",
+    price: 0, unit: "sale or hire", stock: 3, reorder: 1, quoteOnly: true, badge: "Sale & hire",
+    short: "Crawler excavators for earthworks, foundations and quarrying.",
+    desc: "20–25 tonne crawler excavators for bulk earthworks, foundations, trenching and loading. Available to buy, or to hire by the day or week with an operator.",
+    specs: { "Operating weight": "20–25 t", "Bucket": "1.0–1.2 m³", "Hire": "Daily / weekly / monthly", "Operator": "Available" } },
+  { id: "loader", sku: "MC-LDR", name: "Wheel Loader (5 t)", category: "machinery", image: "assets/img/photos/backhoe.webp",
+    price: 0, unit: "sale or hire", stock: 2, reorder: 1, quoteOnly: true,
+    short: "Front loaders for moving sand, gravel and aggregate on site.",
+    desc: "5-tonne wheel loaders for loading trucks and moving sand, gravel, laterite and aggregate on construction and quarry sites.",
+    specs: { "Rated load": "5 t", "Bucket": "3 m³", "Hire": "Daily / weekly", "Operator": "Available" } },
+  { id: "rollformer", sku: "MC-RFM", name: "Roofing Sheet Roll-Forming Machine", category: "machinery", image: "assets/img/photos/roofing-install.webp",
+    price: 0, unit: "per machine", stock: 1, reorder: 0, quoteOnly: true,
+    short: "IBR, corrugated and step-tile forming lines for new roofing businesses.",
+    desc: "Complete roll-forming lines for IBR, corrugated, long-span and step-tile profiles, with installation and operator training.",
+    specs: { "Profiles": "IBR / corrugated / step tile", "Speed": "12–20 m per minute", "Power": "Three-phase", "Training": "Included" } },
+];
+
+ZS.projects = [
+  { title: "Two-bay warehouse, Ejisu", type: "Steel structure", image: "assets/img/photos/steel-erection.webp", stats: "1,800 m² · H-beam portal frames" },
+  { title: "Residential estate roofing, Kumasi", type: "Roofing", image: "assets/img/photos/red-roof-house.webp", stats: "46 homes · brick-red step tile" },
+  { title: "Industrial shed, Kumasi – Accra Rd", type: "Fabrication", image: "assets/img/photos/warehouse-roofs.webp", stats: "Z purlins · long-span aluzinc" },
+  { title: "Site preparation, Ashanti Region", type: "Machinery", image: "assets/img/photos/excavator-site.webp", stats: "Excavator + loader hire · 6 weeks" },
+];
+
+ZS.testimonials = [
+  { name: "Kwame A.", role: "Building contractor, Kumasi", text: "They cut our long-span sheets to the exact lengths overnight, so there were no joints and no waste. We now order every roof from them." },
+  { name: "Akosua M.", role: "Homeowner, Ejisu", text: "Friendly staff and honest advice on gauge and colour. Delivery came the next morning, and the roof still looks new." },
+  { name: "Yaw B.", role: "Fabrication workshop owner", text: "Steady stock of H-beams and purlins at fair prices. Their drilling and cutting saves my team days on every warehouse job." },
+];
+
+ZS.faqs = [
+  ["Do you cut roofing sheets to size?", "Yes. All our roofing profiles are roll-formed and cut to the exact lengths on your roof plan, which reduces waste and avoids end laps."],
+  ["Which gauge (thickness) should I choose?", "0.30 mm suits budget and temporary structures, 0.35–0.40 mm is the popular choice for homes, and 0.45 mm is recommended for industrial roofs and high-wind areas."],
+  ["Do you deliver outside Kumasi?", "Yes. We deliver across Ghana. Delivery within Kumasi and Ejisu is usually next day, and other regions are scheduled on request."],
+  ["Can you design and build the whole steel structure?", "Yes. Our team handles design, fabrication and erection of warehouses, factories, sheds and steel houses, as well as roofing."],
+  ["Can I pay with Mobile Money?", "Yes. We accept MTN MoMo, Telecel Cash, AirtelTigo Money, bank transfer and card payments."],
+];
+
+ZS.byId = (id) => ZS.products.find((p) => p.id === id);
+ZS.colourById = (id) => ZS.colours.find((c) => c.id === id);
+ZS.catById = (id) => ZS.categories.find((c) => c.id === id);
+ZS.money = (n) => "GH₵ " + Number(n || 0).toLocaleString("en-GH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+ZS.waLink = (text) => `https://wa.me/${ZS.company.whatsapp}?text=${encodeURIComponent(text)}`;

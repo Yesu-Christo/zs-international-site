@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact & quotations | ZS International Limited</title>
+  <meta name="description" content="Call 054 581 1111, WhatsApp or visit ZS International on the Kumasi – Ejisu Road. Request a free quotation online.">
+  <meta property="og:title" content="Contact & quotations | ZS International Limited">
+  <meta property="og:description" content="Call 054 581 1111, WhatsApp or visit ZS International on the Kumasi – Ejisu Road. Request a free quotation online.">
+  <link rel="icon" href="../assets/img/logo/zs-mark.svg">
+  <link rel="stylesheet" href="../assets/css/base.css?v=2612160847">
+  
+  
+</head>
+<body data-base="../" data-version="v1" data-page="contact">
+  <div id="site-header"></div>
+  <main>
+<section class="page-hero"><div class="container"><div class="crumbs"><a href="index.html">Home</a> <span>/</span> <span>Contact</span></div>
+      <span class="eyebrow">Contact</span><h1>Let's price your project</h1><p class="lead">Request a quotation, ask about stock or book a site visit. We usually reply the same working day.</p></div></section>
+    <section class="section"><div class="container" style="display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(2rem,5vw,4rem)" id="quote">
+      <div class="panel">
+        <h2 style="font-size:1.8rem">Request a quotation</h2>
+        <p class="muted">Tell us what you need. Attach measurements in the message or send drawings on WhatsApp.</p>
+        <form class="form" id="quoteForm">
+          <div class="form-row"><div class="field"><label for="name">Full name</label><input id="name" name="name" required></div>
+            <div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" name="phone" type="tel" required placeholder="024 000 0000"></div></div>
+          <div class="form-row"><div class="field"><label for="email">Email (optional)</label><input id="email" name="email" type="email"></div>
+            <div class="field"><label for="location">Delivery location</label><input id="location" name="location" placeholder="e.g. Ejisu, Kumasi"></div></div>
+          <div class="form-row"><div class="field"><label for="product">Product or service</label><select id="product" name="product"></select></div>
+            <div class="field"><label for="qty">Quantity / dimensions</label><input id="qty" name="qty" placeholder="e.g. 40 sheets × 4.2 m, 0.40 mm, brick red"></div></div>
+          <div class="field"><label for="message">Message</label><textarea id="message" name="message" placeholder="Roof size, colours, deadlines, anything else we should know"></textarea></div>
+          <label class="check"><input type="checkbox" required> I agree to be contacted about this enquiry, as described in the <a href="privacy.html" style="text-decoration:underline">privacy policy</a>.</label>
+          <div class="flex gap wrap"><button class="btn btn-red">Send enquiry</button><button type="button" class="btn btn-wa" id="waSend">Send on WhatsApp instead</button></div>
+          <div id="formDone" hidden class="badge green" style="padding:.9rem 1rem;border-radius:12px;font-size:.9rem">Thank you! Reference <b></b>. Our sales team will contact you shortly.</div>
+        </form>
+      </div>
+      <div class="info-list">
+        <div class="info"><span class="ico" data-icon="phone"></span><div><b>Call us</b><a href="tel:+233545811111">054 581 1111</a><br><a href="tel:+233201405477">020 140 5477</a> · <a href="tel:+233503889454">050 388 9454</a></div></div>
+        <div class="info"><span class="ico" data-icon="mail"></span><div><b>Email</b><a href="mailto:sales@zsinternational.com.gh">sales@zsinternational.com.gh</a></div></div>
+        <div class="info"><span class="ico" data-icon="pin"></span><div><b>Visit</b><span>PGC6+3X7, Kumasi – Ejisu Rd, Kumasi, Ghana</span></div></div>
+        <div class="info"><span class="ico" data-icon="clock"></span><div style="flex:1"><b>Opening hours</b><div id="hours"></div></div></div>
+        <a class="btn btn-dark" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=PGC6%2B3X7%2C%20Kumasi%2C%20Ghana">Open in Google Maps</a>
+      </div>
+    </div></section>
+    <section style="padding-bottom:5rem"><div class="container"><iframe class="map" title="ZS International location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=PGC6%2B3X7%2C%20Kumasi%2C%20Ghana&z=16&output=embed"></iframe></div></section>
+    <style>@media(max-width:900px){#quote{grid-template-columns:1fr!important}}</style>
+  </main>
+  <div id="site-footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="../assets/js/data.js?v=2612160847"></script>
+  
+  <script src="../assets/js/site.js?v=2612160847"></script>
+  <script src="../assets/js/v1.js?v=2612160847"></script>
+  <script>V1.contact();</script>
+</body>
+</html>

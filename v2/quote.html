@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request a quotation | ZS International Limited</title>
+  <meta name="description" content="Request an itemised quotation for roofing, steel, fabrication or machinery.">
+  <meta property="og:title" content="Request a quotation | ZS International Limited">
+  <meta property="og:description" content="Request an itemised quotation for roofing, steel, fabrication or machinery.">
+  <link rel="icon" href="../assets/img/logo/zs-mark.svg">
+  <link rel="stylesheet" href="../assets/css/base.css?v=2612160847">
+  
+  
+</head>
+<body data-base="../" data-version="v2" data-page="quote">
+  <div id="site-header"></div>
+  <main>
+<section class="page-hero"><div class="container"><div class="crumbs"><a href="index.html">Home</a> <span>/</span> <span>Quotation</span></div>
+      <span class="eyebrow">Quotations</span><h1>Request a quotation</h1><p class="lead">Add every item you need. Our sales team replies with an itemised quote, usually within one working day.</p></div></section>
+    <section class="section" style="padding-top:3rem"><div class="container" style="max-width:980px">
+      <form class="panel form" id="qForm">
+        <h3 class="mb-0">Items</h3><div id="qRows" class="form"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="addRow" style="justify-self:start">+ Add another item</button>
+        <h3 class="mb-0 mt-1">Your details</h3>
+        <div class="form-row"><div class="field"><label>Full name / company</label><input name="name" required></div><div class="field"><label>Phone / WhatsApp</label><input name="phone" type="tel" required></div></div>
+        <div class="form-row"><div class="field"><label>Email</label><input name="email" type="email"></div><div class="field"><label>Site location</label><input name="site" placeholder="Town, region"></div></div>
+        <div class="field"><label>Project notes</label><textarea name="message" placeholder="Roof dimensions, building type, deadline, drawings to follow on WhatsApp"></textarea></div>
+        <div class="flex gap wrap"><button class="btn btn-red">Send quotation request</button><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/233545811111">Send drawings on WhatsApp</a></div>
+        <div id="qDone" hidden class="badge green" style="padding:.9rem 1rem;border-radius:12px;font-size:.9rem">Request <b></b> received. A confirmation email is on its way and our sales team will reply shortly.</div>
+      </form></div></section>
+  </main>
+  <div id="site-footer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script src="../assets/js/data.js?v=2612160847"></script>
+  <script src="../assets/js/store.js?v=2612160847"></script>
+  <script src="../assets/js/site.js?v=2612160847"></script>
+  <script src="../assets/js/v2.js?v=2612160847"></script>
+  <script>V2.quote();</script>
+</body>
+</html>

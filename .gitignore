@@ -33,3 +33,8 @@ desktop.ini
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Client source material (brochures, photos) stays local
+company details/
+__pycache__/
+*.blend1
