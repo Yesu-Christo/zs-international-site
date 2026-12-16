@@ -746,3 +746,4 @@ html, body { overflow-x: clip; }
 .pm-media:has(img[src*="/real/"]), .pd-photo:has(img[src*="/real/"]) { display: grid; place-items: center; }
 .pm-media img[src*="/real/"], .pd-photo img[src*="/real/"] { object-fit: contain; padding: clamp(1rem, 4%, 2.4rem); }
 .line img[src*="/real/"] { object-fit: contain; }
+.hero-slides figure video { width: 100%; height: 100%; object-fit: cover; display: block; background: #0a1430; }

@@ -20,6 +20,7 @@ write("v2/index.html", title="ZS International Limited | Roofing sheets, steel, 
         <figure class="on"><img src="../assets/img/photos/steel-erection.webp" alt=""><figcaption>Steel structures, designed and built</figcaption></figure>
         <figure><img src="../assets/img/photos/warehouse-roofs.webp" alt="" loading="lazy"><figcaption>Roofing for homes, estates and warehouses</figcaption></figure>
         <figure><img src="../assets/img/photos/beam-welder.webp" alt="" loading="lazy"><figcaption>Cutting, welding and fabrication</figcaption></figure>
+        <figure><video src="../assets/video/paint-room.mp4" muted loop playsinline preload="auto" aria-label="3TREES paint buckets stacked in the ZS International shop"></video><figcaption>3TREES paints in stock at our Ejisu Road shop</figcaption></figure>
         <figure><img src="../assets/img/photos/rebar-yard.webp" alt="" loading="lazy"><figcaption>Steel sourced direct from Chinese mills</figcaption></figure>
         <figure><img src="../assets/img/photos/rebar-team.webp" alt="" loading="lazy"><figcaption>Rebar and mesh for every slab</figcaption></figure>
         <figure><img src="../assets/img/photos/square-tubes.webp" alt="" loading="lazy"><figcaption>Hollow sections and purlins in stock</figcaption></figure>

@@ -157,6 +157,7 @@
       if (dots) [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i));
       if (cap) cap.textContent = figs[i].querySelector("figcaption")?.textContent || "";
       const im = figs[(i + 1) % figs.length].querySelector("img"); if (im) im.loading = "eager";
+      figs.forEach((f, k) => { const v = f.querySelector("video"); if (!v) return; if (k === i) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); });
     };
     if (dots) dots.innerHTML = figs.map((_, k) => `<button type="button" aria-label="Show slide ${k + 1}"></button>`).join("");
     dots?.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { show([...dots.children].indexOf(b)); restart(); } });
