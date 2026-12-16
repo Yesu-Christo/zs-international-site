@@ -204,7 +204,7 @@ ZS.galleryImages = (p) => {
   const list = [{ src: p.image }];
   if (p.photo) list.push({ src: p.photo, cover: true });
   (p.gallery || []).forEach((s) => list.push({ src: s, cover: true }));
-  if (!p.real && /products\//.test(p.image)) list.push({ src: p.image, zoom: true });
+ 
   return list;
 };
 ZS.gallery = (p, img, alt) => {
