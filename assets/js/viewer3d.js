@@ -175,7 +175,7 @@ export function mountViewer(root, id, opts = {}) {
     if (!fitDone) fit();
     const r = root.querySelector(".v3d-readout");
     if (r) r.innerHTML = `<span>${Object.entries(def.params).filter(([k]) => k !== "L").map(([k, p]) => `${p[0]} ${values[k]}${k === "t" && def.type === "sheet" ? "" : " mm"}`).join(" · ")}</span><b>${kgm.toFixed(2)} kg/m</b>`;
-    root.dispatchEvent(new CustomEvent("v3d:change", { detail: { values: { ...values }, kgm, colour } }));
+    root.dispatchEvent(new CustomEvent("v3d:change", { detail: { values: { ...values }, kgm, colour, finish } }));
   }
 
   function fit() {

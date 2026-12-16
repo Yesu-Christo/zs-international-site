@@ -75,7 +75,7 @@ window.V2 = (() => {
   const STUDIO = ["h-beam", "i-beam", "angle-bar", "flat-bar", "steel-plate", "c-purlin", "z-purlin", "square-tube", "rect-tube", "round-pipe", "roof-ibr", "roof-longspan", "roof-corrugated", "roof-selflock", "roof-steptile"];
   async function studio() {
     announce();
-    const { mountViewer } = await viewer();
+    const { mountViewer, SCHEMAS } = await viewer();
     const groups = ZS.categories.map((c) => [c, ZS.products.filter((p) => p.category === c.id && p.active !== false && STUDIO.includes(p.id))]).filter(([, ps]) => ps.length);
     const list = $("#studioList"), root = $("#studioViewer"), foot = $("#studioFoot");
     let cur = STUDIO.includes(qs.get("m")) ? qs.get("m") : "h-beam";
@@ -83,10 +83,20 @@ window.V2 = (() => {
     const open = (id) => {
       cur = id; const p = ZS.products.find((x) => x.id === id);
       $$("button", list).forEach((b) => b.classList.toggle("on", b.dataset.m === id));
-      root.innerHTML = ""; mountViewer(root, id, p.category === "roofing" ? { colour: "brick" } : {});
-      foot.innerHTML = `<div><b>${esc(p.name)}</b><small>${p.price ? `From ${ZS.money(p.price)} ${esc(p.unit || "")}` : "Price on request"}</small></div><div class="flex wrap" style="gap:.6rem"><a class="btn btn-ghost" href="quote.html?p=${p.id}">Ask for a quote</a><a class="btn btn-red" href="product.html?id=${p.id}">Order this ${I("arrow")}</a></div>`;
+      root.innerHTML = ""; spec = ""; mountViewer(root, id, p.category === "roofing" ? { colour: "brick" } : {});
+      foot.innerHTML = `<div><b>${esc(p.name)}</b><small>${p.price ? `From ${ZS.money(p.price)} ${esc(p.unit || "")}` : "Price on request"}</small></div><div class="flex wrap" style="gap:.6rem"><a class="btn btn-ghost" id="stQuote" href="quote.html?product=${p.id}&spec=1">Ask for a quote</a><a class="btn btn-red" href="product.html?id=${p.id}">Order this ${I("arrow")}</a></div>`;
       history.replaceState(null, "", `studio.html?m=${id}`);
     };
+    let spec = "";
+    const FIN = { black: "Hot-rolled", galv: "Galvanised", bright: "Bright", primer: "Red-oxide primed" };
+    root.addEventListener("v3d:change", (e) => {
+      const d = e.detail, def = SCHEMAS[cur]; if (!def) return;
+      const parts = Object.entries(def.params).map(([k, q]) => k === "L" ? `${q[0]} ${(d.values[k] / 1000).toFixed(2)} m` : `${q[0]} ${d.values[k]}${k === "t" && def.type === "sheet" ? " mm" : " mm"}`);
+      if (def.type === "sheet") parts.push(`Colour: ${ZS.colourById?.(d.colour)?.name || d.colour}`); else if (d.finish) parts.push(`Finish: ${FIN[d.finish] || d.finish}`);
+      if (d.kgm) parts.push(`${d.kgm.toFixed(2)} kg/m`);
+      spec = parts.join(" · ");
+    });
+    foot.addEventListener("click", (e) => { if (e.target.closest("#stQuote")) sessionStorage.setItem("zs_spec", JSON.stringify({ pid: cur, spec: spec + " (from 3D Studio)" })); });
     list.addEventListener("click", (e) => { const b = e.target.closest("button[data-m]"); if (b && b.dataset.m !== cur) open(b.dataset.m); });
     open(cur);
   }
@@ -417,7 +427,7 @@ window.V2 = (() => {
   function quote() {
     const rows = $("#qRows");
     const opts = `<option value="">Select product</option>` + ZS.categories.map((c) => `<optgroup label="${c.name}">${ZS.products.filter((p) => p.category === c.id).map((p) => `<option value="${p.id}">${p.name}</option>`).join("")}</optgroup>`).join("") + `<optgroup label="Services">${ZS.services.map((s) => `<option value="svc:${s.id}">${s.name}</option>`).join("")}</optgroup>`;
-    const add = (pid = "", spec = "", qty = "") => { const r = document.createElement("div"); r.className = "form-row"; r.style.gridTemplateColumns = "1.3fr 1.3fr .6fr auto"; r.innerHTML = `<select class="input" name="pid">${opts}</select><input class="input" name="spec" placeholder="Size, gauge, colour, length" value="${esc(spec)}"><input class="input" name="qty" placeholder="Qty" value="${esc(qty)}"><button type="button" class="icon-btn" aria-label="Remove line">${I("close")}</button>`; r.querySelector("select").value = pid; rows.append(r); };
+    const add = (pid = "", spec = "", qty = "") => { const r = document.createElement("div"); r.className = "form-row"; r.style.gridTemplateColumns = "1.1fr 1.6fr .5fr auto"; r.style.alignItems = "start"; r.innerHTML = `<select class="input" name="pid">${opts}</select><textarea class="input q-spec-in" name="spec" rows="${spec.length > 40 ? 3 : 1}" placeholder="Size, gauge, colour, length">${esc(spec)}</textarea><input class="input" name="qty" placeholder="Qty" value="${esc(qty)}"><button type="button" class="icon-btn" aria-label="Remove line">${I("close")}</button>`; r.querySelector("select").value = pid; rows.append(r); };
     rows.addEventListener("click", (e) => { if (e.target.closest(".icon-btn") && rows.children.length > 1) e.target.closest(".form-row").remove(); });
     $("#addRow").addEventListener("click", () => add());
     if (qs.get("from") === "cart") DB.cartLines().forEach((l) => add(l.pid, l.label + (l.opt.sheets ? ` · ${l.opt.sheets} sheets` : ""), l.qty));
