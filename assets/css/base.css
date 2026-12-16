@@ -851,3 +851,8 @@ html, body { overflow-x: clip; }
 .acct-mailbody { margin-top: .8rem; padding: 1rem; background: var(--steel-50); border-radius: 12px; overflow-x: auto; font-size: .9rem; }
 .acct-note { background: var(--blue-50); border-radius: 10px; padding: .7rem .9rem; font-size: .88rem; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; } .acct-note svg { width: 16px; height: 16px; }
 @media (max-width: 860px) { .acct-auth, .acct-mail { grid-template-columns: 1fr; } .acct-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.roof-svg { display: block; }
+.roof-svg .rd-dim line { stroke: #4c5566; stroke-width: 1.2; }
+.roof-svg .rd-dim text { font: 600 19px var(--font-body, Inter, sans-serif); fill: #1b2333; paint-order: stroke; stroke: var(--steel-50, #f5f7fa); stroke-width: 5px; }
+.roof-svg .rd-cap { font: 500 17px var(--font-body, Inter, sans-serif); fill: #4c5566; }

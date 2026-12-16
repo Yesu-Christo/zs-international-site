@@ -517,6 +517,72 @@ window.V2 = (() => {
   }
 
   // ---------------------------------------------------------------- calculators
+  // 3D roof preview: dimetric view of the building with the sheets laid on each slope.
+  function roofDrawing({ L, W, pitch, oh, type, cover, perSlope, sheets, sheetLen, hex, ridge }) {
+    const t = Math.tan((pitch * Math.PI) / 180), Hw = 3;
+    const ax = [Math.cos(0.30), Math.sin(0.30)], ay = [-Math.cos(0.72) * 0.78, Math.sin(0.72) * 0.78];
+    const P = (x, y, z) => [x * ax[0] + y * ay[0], x * ax[1] + y * ay[1] - z];
+    const mix = (h, k) => { const n = parseInt(h.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)); return `rgb(${c})`; };
+    const x0 = -oh, x1 = L + oh;
+    // roof slopes as [y_a, z_a, y_b, z_b] from eave to ridge (or high edge)
+    let slopes, ends;
+    if (type === "gable") {
+      const zr = Hw + (W / 2) * t, ze = Hw - oh * t;
+      slopes = [{ ya: -oh, za: ze, yb: W / 2, zb: zr, back: true }, { ya: W + oh, za: ze, yb: W / 2, zb: zr }];
+      ends = [[L, 0, Hw], [L, W / 2, zr], [L, W, Hw]];
+    } else {
+      const zh = Hw + W * t;
+      slopes = [{ ya: -oh, za: zh + oh * t, yb: W + oh, zb: Hw - oh * t, mono: true }];
+      ends = [[L, 0, zh], [L, W, Hw]];
+    }
+    const pts = [], prim = [];
+    const poly = (arr, fill, extra = "") => { const q = arr.map((v) => P(...v)); pts.push(...q); prim.push(`<polygon points="${q.map((v) => v.join(",")).join(" ")}" fill="${fill}" ${extra}/>`); };
+    const line = (A, B, stroke, w = 1, extra = "") => { const a = P(...A), b = P(...B); prim.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${stroke}" stroke-width="${w}" ${extra}/>`); };
+    // ground shadow
+    poly([[-oh - 0.8, -oh - 0.8, 0], [L + oh + 0.8, -oh - 0.8, 0], [L + oh + 0.8, W + oh + 1.2, 0], [-oh - 0.8, W + oh + 1.2, 0]], "rgba(10,26,63,.06)");
+    // walls: front long wall (y = W) and right end wall (x = L)
+    poly([[0, W, 0], [L, W, 0], [L, W, Hw], [0, W, Hw]], "#efe9df", 'stroke="#d8cfbf" stroke-width=".04"');
+    poly([[L, 0, 0], [L, W, 0], ...ends.slice().reverse()].map((v, k) => v), "#ddd5c6", 'stroke="#cbbfac" stroke-width=".04"');
+    // door and windows on the front wall
+    const door = Math.min(L * 0.5, L - 1.2);
+    poly([[door - 0.45, W, 0], [door + 0.45, W, 0], [door + 0.45, W, 2.1], [door - 0.45, W, 2.1]], "#6b4a33");
+    for (let x = 1.4; x < L - 1; x += 3) if (Math.abs(x - door) > 1.4) poly([[x - 0.6, W, 1.0], [x + 0.6, W, 1.0], [x + 0.6, W, 2.1], [x - 0.6, W, 2.1]], "#9fb6cf", 'stroke="#fff" stroke-width=".06"');
+    // slopes with the sheets
+    for (const sl of slopes) {
+      const base = sl.back ? mix(hex, -0.28) : sl.mono ? mix(hex, -0.06) : hex;
+      poly([[x0, sl.ya, sl.za], [x1, sl.ya, sl.za], [x1, sl.yb, sl.zb], [x0, sl.yb, sl.zb]], base);
+      const n = Math.max(1, Math.round((x1 - x0) / cover));
+      const step = (x1 - x0) / n, rib = Math.max(1, Math.round(cover / 0.2));
+      for (let k = 0; k <= n; k++) {
+        const x = x0 + k * step;
+        if (k && k < n) line([x, sl.ya, sl.za], [x, sl.yb, sl.zb], mix(hex, -0.45), 0.05);
+        if (k < n) for (let r = 1; r < rib; r++) { const xr = x + (r * step) / rib; line([xr, sl.ya, sl.za], [xr, sl.yb, sl.zb], mix(hex, sl.back ? -0.4 : 0.25), 0.025); }
+      }
+      line([x0, sl.ya, sl.za], [x1, sl.ya, sl.za], mix(hex, -0.5), 0.06);
+    }
+    if (type === "gable") { const zr = slopes[0].zb; line([x0 - 0.05, W / 2, zr + 0.04], [x1 + 0.05, W / 2, zr + 0.04], mix(hex, -0.55), 0.22, 'stroke-linecap="round"'); }
+    // fit
+    const xs = pts.map((v) => v[0]), ys = pts.map((v) => v[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const k = 520 / Math.max(maxX - minX, (maxY - minY) * 1.7), pad = 54;
+    const T = (v) => [((v[0] - minX) * k + pad).toFixed(1), ((v[1] - minY) * k + pad).toFixed(1)];
+    const vw = (maxX - minX) * k + pad * 2, vh = (maxY - minY) * k + pad * 2 + 34;
+    const body = prim.join("").replace(/(points|x1|y1|x2|y2|stroke-width)="([^"]+)"/g, (m, at, v) => {
+      if (at === "points") return `points="${v.split(" ").map((q) => T(q.split(",").map(Number)).join(",")).join(" ")}"`;
+      if (at === "stroke-width") return `stroke-width="${(+v * k).toFixed(2)}"`;
+      return m;
+    }).replace(/x1="([^"]+)" y1="([^"]+)" x2="([^"]+)" y2="([^"]+)"/g, (m, a, b, c, d) => { const A = T([+a, +b]), B = T([+c, +d]); return `x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}"`; });
+    // dimension lines on the ground, outside the building
+    const dim = (A, B, off, label) => {
+      const a = T(P(...A)), b = T(P(...B)), dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy), nx = (-dy / len) * off, ny = (dx / len) * off;
+      const p1 = [+a[0] + nx, +a[1] + ny], p2 = [+b[0] + nx, +b[1] + ny], mx = (p1[0] + p2[0]) / 2 + nx * 0.9, my = (p1[1] + p2[1]) / 2 + ny * 0.9;
+      const ang = (Math.atan2(dy, dx) * 180) / Math.PI;
+      return `<g class="rd-dim"><line x1="${a[0]}" y1="${a[1]}" x2="${p1[0]}" y2="${p1[1]}"/><line x1="${b[0]}" y1="${b[1]}" x2="${p2[0]}" y2="${p2[1]}"/><line x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" marker-start="url(#rdA)" marker-end="url(#rdA)"/><text x="${mx}" y="${my}" transform="rotate(${ang} ${mx} ${my})" dominant-baseline="middle" text-anchor="middle">${label}</text></g>`;
+    };
+    const dims = dim([0, W + oh + 0.4, 0], [L, W + oh + 0.4, 0], 18, `${L} m`) + dim([L + oh + 0.4, W, 0], [L + oh + 0.4, 0, 0], 18, `${W} m`);
+    const cap = `${sheets} sheets${type === "gable" ? ` · ${perSlope} per slope` : ""} · ${sheetLen} m long · ${pitch}° pitch${ridge ? ` · ridge ${ridge.toFixed(1)} m` : ""}`;
+    return `<svg viewBox="0 0 ${vw.toFixed(0)} ${vh.toFixed(0)}" class="roof-svg" role="img" aria-label="Roof preview: ${cap}"><defs><marker id="rdA" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L9 5 L0 9" fill="none" stroke="#4c5566" stroke-width="1.6"/></marker></defs>${body}${dims}<text class="rd-cap" x="${vw / 2}" y="${vh - 16}" text-anchor="middle">${cap}</text></svg>`;
+  }
   const COVER = { "roof-ibr": 0.686, "roof-longspan": 1.0, "roof-corrugated": 0.762, "roof-selflock": 0.38, "roof-steptile": 1.0 };
   async function calculator() {
     const tabs = $("#cTabs");
@@ -543,9 +609,7 @@ window.V2 = (() => {
       $("#rOut").innerHTML = `<span class="lbl" style="color:#9db6ff">Estimated roofing</span><div class="big">${sheets} sheets</div><div>${sheetLen} m each · ${p.name}, ${gauge.value} mm, ${ZS.colourById(colour.value).name}</div>
         <div><div class="rrow"><span>Total sheet length</span><b>${metres} m</b></div><div class="rrow"><span>Roof area covered</span><b>${area.toFixed(1)} m²</b></div>${ridge ? `<div class="rrow"><span>Ridge capping</span><b>${Math.ceil(ridge / 2.4)} × 2.4 m</b></div>` : ""}<div class="rrow"><span>Roofing screws (approx.)</span><b>${Math.ceil(area * 6 / 100) * 100}</b></div><div class="rrow"><span>Purlins at 1.2 m centres</span><b>${(Math.ceil(rafter / 1.2) + 1) * slopes} runs × ${(L + 2 * oh).toFixed(1)} m</b></div><div class="rrow" style="border:0"><span>Sheets cost</span><b style="font-size:1.3rem">${M(cost)}</b></div></div>
         <div class="flex gap wrap"><button class="btn btn-red" id="rAdd">${I("cart")} Add ${sheets} sheets to cart</button><a class="btn btn-ghost light" href="quote.html?product=${p.id}">Get a full quote</a></div>`;
-      // diagram
-      const sx = 300 / Math.max(L, W * 1.2), w = L * sx, h = W * sx;
-      $("#rSvg").innerHTML = `<svg viewBox="0 0 360 240" class="roof-svg"><g transform="translate(${180 - w / 2},${120 - h / 2})"><rect width="${w}" height="${h}" fill="${ZS.colourById(colour.value).hex}" opacity=".9" rx="3"/>${Array.from({ length: perSlope - 1 }, (_, i) => `<line x1="${((i + 1) * cover * w) / (L + 2 * oh)}" x2="${((i + 1) * cover * w) / (L + 2 * oh)}" y1="0" y2="${h}" stroke="rgba(255,255,255,.35)"/>`).join("")}${type === "gable" ? `<line x1="0" x2="${w}" y1="${h / 2}" y2="${h / 2}" stroke="#fff" stroke-width="2"/>` : ""}</g><text x="180" y="${120 + h / 2 + 22}" text-anchor="middle" font-size="12" fill="#3b424d">${L} m</text><text x="${180 - w / 2 - 10}" y="124" text-anchor="end" font-size="12" fill="#3b424d">${W} m</text></svg>`;
+      $("#rSvg").innerHTML = roofDrawing({ L, W, pitch, oh, type, cover, perSlope, sheets, sheetLen, hex: ZS.colourById(colour.value).hex, ridge });
     }
     $("#roofForm").addEventListener("input", roof); roof();
     $("#rOut").addEventListener("click", (e) => { if (e.target.closest("#rAdd")) { DB.addToCart(last.p.id, last.opt, last.metres); ZS.toast("Roofing sheets added to cart"); } });
