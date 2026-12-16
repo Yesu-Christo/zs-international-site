@@ -147,3 +147,17 @@ body.admin { background: #f3f5f9; min-height: 100vh; }
 .help-card { border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.2rem; display: grid; gap: .5rem; align-content: start; }
 .help-card p { margin: 0; font-size: .9rem; } .help-card ol { margin: 0 0 .4rem; padding-left: 1.2rem; font-size: .88rem; color: var(--steel-700); }
 .help-card .btn { justify-self: start; }
+
+.login-err { background: #fdecec; color: #9b1c1c; border-radius: 10px; padding: .65rem .85rem; font-size: .88rem; }
+.login-demo { display: grid; gap: .5rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.login-demo .role-pick button { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: .55rem .7rem; font-size: .8rem; text-align: left; cursor: pointer; }
+.login-demo .role-pick button.on, .login-demo .role-pick button:hover { border-color: var(--blue-700); background: var(--blue-50); }
+.adm-me { display: flex; align-items: center; gap: .6rem; flex: 1; min-width: 0; color: inherit; }
+.adm-me > div { min-width: 0; } .adm-me b, .adm-me small { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.u-cell { display: flex; align-items: center; gap: .6rem; }
+.u-av { width: 32px; height: 32px; border-radius: 50%; background: var(--blue-600); color: #fff; display: grid; place-items: center; font-weight: 700; flex: none; font-size: .85rem; }
+.u-av.lg { width: 72px; height: 72px; font-size: 1.6rem; }
+.u-photo { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.st.warn { background: #fff4d6; color: #8a5a00; }
+.prof-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1rem; align-items: start; }
+.prof-grid form { display: grid; gap: .9rem; }

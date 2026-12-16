@@ -17,14 +17,23 @@
   // ---------------------------------------------------------------- auth + roles
   const ROLES = {
     "System Administrator": "*",
-    Management: ["help", "dashboard", "analytics", "orders", "quotes", "customers", "products", "inventory", "jobs", "suppliers", "finance", "newsletter", "content", "messages", "organogram", "activity"],
-    Sales: ["help", "dashboard", "orders", "pos", "quotes", "customers", "products", "messages"],
-    "Inventory/Store": ["help", "dashboard", "inventory", "products", "jobs", "suppliers"],
-    Procurement: ["help", "dashboard", "suppliers", "inventory", "products"],
-    Finance: ["help", "dashboard", "analytics", "orders", "finance", "customers", "quotes"],
+    Management: ["help", "profile", "dashboard", "analytics", "orders", "quotes", "customers", "products", "inventory", "jobs", "suppliers", "finance", "newsletter", "content", "messages", "organogram", "activity"],
+    Sales: ["help", "profile", "dashboard", "orders", "pos", "quotes", "customers", "products", "messages"],
+    "Inventory/Store": ["help", "profile", "dashboard", "inventory", "products", "jobs", "suppliers"],
+    Procurement: ["help", "profile", "dashboard", "suppliers", "inventory", "products"],
+    Finance: ["help", "profile", "dashboard", "analytics", "orders", "finance", "customers", "quotes"],
   };
   const me = () => JSON.parse(sessionStorage.getItem("zs_admin") || "null");
   const can = (r) => { const u = me(); if (!u) return false; const p = ROLES[u.role]; return p === "*" || p.includes(r); };
+  // staff passwords: SHA-256 hashed in this demo; demo users that never set one use the demo password below
+  const DEMO_PW = "demo1234";
+  async function pwHash(s) { if (crypto.subtle) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("zs-staff:" + s)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join(""); } let h = 0; for (const c of "zs-staff:" + s) h = (h * 31 + c.charCodeAt(0)) | 0; return "w" + h; }
+  const pwOk = async (u, pw) => (await pwHash(pw)) === (u.pass || (await pwHash(DEMO_PW)));
+  const session = (u) => { const { pass, ...pub } = u; sessionStorage.setItem("zs_admin", JSON.stringify(pub)); };
+  const saveUser = (id, patch) => { const all = DB.get("users", []); const u = all.find((x) => x.id === id); Object.assign(u, patch); DB.set("users", all); if (me() && me().id === id) session(u); return u; };
+  const avatar = (u, cls = "av") => u.photo ? `<span class="${cls}" style="background:url('${u.photo}') center/cover"></span>` : `<span class="${cls}">${esc((u.name || "?")[0])}</span>`;
+  const strong = (pw) => pw.length >= 8 && /\d/.test(pw) && /[a-z]/i.test(pw);
+  function photoInput(input, cb) { input.onchange = () => { const f = input.files[0]; if (!f) return; const img = new Image(); img.onload = () => { const c = document.createElement("canvas"), k = 160; c.width = c.height = k; const m = Math.min(img.width, img.height); c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, k, k); cb(c.toDataURL("image/jpeg", 0.85)); URL.revokeObjectURL(img.src); }; img.src = URL.createObjectURL(f); }; }
 
   const NAV = [
     ["Overview", [["dashboard", "Dashboard", "spark"], ["analytics", "Sales analytics", "calc"]]],
@@ -32,25 +41,34 @@
     ["Operations", [["products", "Products & prices", "beam"], ["inventory", "Inventory", "building"], ["jobs", "Processing jobs", "cog"], ["suppliers", "Suppliers & POs", "truck"]]],
     ["Finance", [["finance", "Finance", "shield"]]],
     ["Marketing", [["newsletter", "Newsletter & email", "mail"], ["content", "Website & socials", "spark"], ["messages", "Messages", "phone"]]],
-    ["Company", [["organogram", "Organogram", "user"], ["users", "Users & roles", "shield"], ["activity", "Activity log", "clock"], ["settings", "Settings", "cog"], ["help", "Staff guides", "spark"]]],
+    ["Company", [["organogram", "Organogram", "user"], ["profile", "My profile", "user"], ["users", "Users & roles", "shield"], ["activity", "Activity log", "clock"], ["settings", "Settings", "cog"], ["help", "Staff guides", "spark"]]],
   ];
 
-  function login() {
+  function login(msg = "") {
+    const users = DB.get("users", []).filter((u) => u.active !== false);
     document.body.innerHTML = `<div class="login">
       <div class="login-art"><div class="flex center gap"><img src="../../assets/img/logo/zs-mark.svg" width="56" alt=""><div><b style="font-family:var(--font-display);font-size:1.1rem">ZS INTERNATIONAL</b><br><small style="letter-spacing:.2em;color:#8fa0c8">BUSINESS SYSTEM</small></div></div>
         <div><h1>Run the yard, the shop and the books from one screen.</h1><p>Orders, inventory, quotations, invoices, processing jobs, suppliers, finance and analytics, connected to the website in real time.</p></div>
         <small style="color:#6f7ea6">Demo build by TOPMAN CODE · data is sample data stored in this browser</small></div>
       <div class="login-form"><form id="lf">
-        <div><h2 style="font-size:1.8rem;margin-bottom:.3rem">Sign in</h2><p class="muted mb-0">Choose a role to see what each department can access.</p></div>
-        <div class="role-pick">${DB.get("users", []).map((u, i) => `<label><input type="radio" name="u" value="${u.id}" ${i ? "" : "checked"}>${u.role}</label>`).join("")}</div>
-        <div class="field"><label>Email</label><input id="lem" class="input" readonly></div>
-        <div class="field"><label>Password</label><input class="input" type="password" value="demo-password" readonly></div>
+        <div><h2 style="font-size:1.8rem;margin-bottom:.3rem">Sign in</h2><p class="muted mb-0">Use your staff email and password.</p></div>
+        ${msg ? `<div class="login-err">${esc(msg)}</div>` : ""}
+        <div class="field"><label>Email</label><input id="lem" name="email" class="input" type="email" required autocomplete="username"></div>
+        <div class="field"><label>Password</label><input id="lpw" name="password" class="input" type="password" required autocomplete="current-password"></div>
         <button class="btn btn-red btn-block">Sign in</button>
-        <small class="muted tc">Production adds hashed passwords, two-factor sign-in and session timeouts.</small>
+        <div class="login-demo"><small class="muted">Demo: fill in a department's login (password <b>${DEMO_PW}</b> unless it was changed)</small><div class="role-pick">${users.map((u) => `<button type="button" data-em="${esc(u.email)}">${esc(u.role)}</button>`).join("")}</div></div>
         <a class="link-arrow" href="../index.html" style="justify-self:center">${I("arrow")} Back to the website</a></form></div></div>`;
-    const sync = () => ($("#lem").value = DB.get("users", []).find((u) => u.id === $("input[name=u]:checked").value).email);
-    $("#lf").addEventListener("change", sync); sync();
-    $("#lf").addEventListener("submit", (e) => { e.preventDefault(); const u = DB.get("users", []).find((x) => x.id === $("input[name=u]:checked").value); sessionStorage.setItem("zs_admin", JSON.stringify(u)); DB.log(u.name, "Signed in"); location.hash = "#dashboard"; shell(); });
+    $(".login-demo").onclick = (e) => { const b = e.target.closest("[data-em]"); if (!b) return; $("#lem").value = b.dataset.em; $("#lpw").value = DEMO_PW; $$(".login-demo button").forEach((x) => x.classList.toggle("on", x === b)); };
+    $("#lf").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const em = $("#lem").value.trim().toLowerCase(), pw = $("#lpw").value;
+      const u = DB.get("users", []).find((x) => x.email.toLowerCase() === em);
+      if (!u || !(await pwOk(u, pw))) { DB.log(em || "Unknown", "Failed sign-in attempt"); return login("Email or password is not correct."); }
+      if (u.active === false) return login("This account has been deactivated. Ask the system administrator.");
+      saveUser(u.id, { lastLogin: new Date().toISOString() }); session(u); DB.log(u.name, "Signed in");
+      location.hash = u.mustChange ? "#profile" : "#dashboard"; shell();
+      if (u.mustChange) setTimeout(() => ZS.toast("Please set a new password to replace the temporary one"), 400);
+    });
   }
 
   function shell() {
@@ -63,14 +81,14 @@
       <aside class="adm-side" id="side"><div class="adm-brand"><img src="../../assets/img/logo/zs-mark.svg" alt=""><div><b>ZS INTERNATIONAL</b><small>Business system</small></div></div>
         <nav class="adm-nav">${NAV.map(([g, items]) => { const its = items.filter(([k]) => can(k)); return its.length ? `<h6>${g}</h6>` + its.map(([k, t, ic]) => `<a href="#${k}" data-r="${k}">${I(ic)}${t}${badge[k] ? `<span class="pill">${badge[k]}</span>` : ""}</a>`).join("") : ""; }).join("")}
           <h6>Website</h6><a href="../index.html" target="_blank">${I("arrowUR")}Open the shop</a></nav>
-        <div class="adm-user"><span class="av">${u.name[0]}</span><div><b>${esc(u.name)}</b><small>${esc(u.role)}</small></div><button id="out">Sign out</button></div></aside>
+        <div class="adm-user"><a href="#profile" class="adm-me" title="My profile">${avatar(u)}<div><b>${esc(u.name)}</b><small>${esc(u.role)}</small></div></a><button id="out">Sign out</button></div></aside>
       <div class="adm-main"><div class="adm-top"><button class="icon-btn adm-menu" id="menu">${I("menu")}</button><h1 id="title"></h1><span class="sp"></span>
         <label class="search"><span>${I("search")}</span><input class="input" id="gq" placeholder="Search orders, customers, products"></label>
         <a class="btn btn-red btn-sm" href="#pos">+ New sale</a></div>
         <div class="adm-body" id="view"></div></div></div>
       <div class="drawer" id="drawer"><div class="drawer-box"><div class="drawer-head"><h3 id="dTitle"></h3><button class="icon-btn" id="dClose">${I("close")}</button></div><div class="drawer-body" id="dBody"></div></div></div>
       <div class="toasts" id="toasts"></div>`;
-    $("#out").onclick = () => { sessionStorage.removeItem("zs_admin"); login(); };
+    $("#out").onclick = () => { DB.log(me().name, "Signed out"); sessionStorage.removeItem("zs_admin"); login(); };
     $("#menu").onclick = () => $("#side").classList.toggle("open");
     $("#dClose").onclick = closeDrawer; $("#drawer").onclick = (e) => e.target.id === "drawer" && closeDrawer();
     $("#gq").addEventListener("keydown", (e) => { if (e.key === "Enter") { sessionStorage.setItem("zs_q", e.target.value); location.hash = "#orders"; route(true); } });
@@ -461,8 +479,87 @@
   // ---- users & roles
   VIEWS.users = { t: "Users & roles", f(v) {
     const mods = [["dashboard", "Dashboard"], ["analytics", "Analytics"], ["orders", "Orders"], ["pos", "POS"], ["quotes", "Quotes"], ["products", "Prices"], ["inventory", "Inventory"], ["suppliers", "Purchasing"], ["finance", "Finance"], ["settings", "Settings"]];
-    v.innerHTML = `<div class="crd"><div class="crd-h"><h3>System users</h3></div><table class="tbl"><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Two-factor</th></tr></thead><tbody>${DB.get("users", []).map((u) => `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.email)}</td><td>${esc(u.role)}</td><td><span class="st ok">On</span></td></tr>`).join("")}</tbody></table></div>
+    const users = DB.get("users", []);
+    v.innerHTML = `<div class="crd"><div class="crd-h"><h3>System users</h3><small>${users.filter((u) => u.active !== false).length} active of ${users.length}</small><span class="sp"></span><button class="btn btn-red btn-sm" id="uAdd">+ Add user</button></div>
+      <div class="tbl-wrap"><table class="tbl"><thead><tr><th>User</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Last sign-in</th><th></th></tr></thead><tbody>${users.map((u) => `<tr><td><div class="u-cell">${avatar(u, "u-av")}<b>${esc(u.name)}</b>${u.id === me().id ? ' <small class="muted">(you)</small>' : ""}</div></td><td>${esc(u.email)}</td><td>${esc(u.phone || "—")}</td><td>${esc(u.role)}</td><td>${u.active === false ? '<span class="st">Deactivated</span>' : u.mustChange ? '<span class="st warn">Temporary password</span>' : '<span class="st ok">Active</span>'}</td><td><small>${u.lastLogin ? fmtD(u.lastLogin, 1) : "Never"}</small></td><td class="r"><button class="btn btn-ghost btn-xs" data-u="${u.id}">Edit</button></td></tr>`).join("")}</tbody></table></div></div>
       <div class="crd"><div class="crd-h"><h3>Permission matrix</h3><small>Role-based access from the BMS proposal</small></div><div class="tbl-wrap"><table class="tbl perm"><thead><tr><th>Role</th>${mods.map(([, t]) => `<th style="text-align:center">${t}</th>`).join("")}</tr></thead><tbody>${Object.entries(ROLES).map(([r, p]) => `<tr><td><b>${r}</b></td>${mods.map(([k]) => `<td><span class="dot ${p === "*" || p.includes(k) ? "" : "no"}"></span></td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+    $("#uAdd").onclick = () => userForm(null, v);
+    v.querySelector("tbody").onclick = (e) => { const b = e.target.closest("[data-u]"); if (b) userForm(DB.get("users", []).find((x) => x.id === b.dataset.u), v); };
+  } };
+
+  function userForm(u, v) {
+    const isNew = !u, self = u && u.id === me().id, gen = () => "ZS-" + Math.random().toString(36).slice(2, 6) + Math.floor(10 + Math.random() * 89);
+    let photo = u?.photo || "";
+    drawer(isNew ? "Add a user" : `Edit ${esc(u.name)}`, `<form class="form" id="uf">
+      <div class="u-photo"><span id="uPh">${avatar(u || { name: "?", photo }, "u-av lg")}</span><label class="btn btn-ghost btn-sm">Upload photo<input type="file" accept="image/*" id="uPf" hidden></label>${photo ? '<button type="button" class="btn btn-ghost btn-sm" id="uPx">Remove</button>' : ""}</div>
+      <div class="field"><label>Full name</label><input class="input" name="name" required value="${esc(u?.name || "")}"></div>
+      <div class="form-row"><div class="field"><label>Email (sign-in)</label><input class="input" name="email" type="email" required value="${esc(u?.email || "")}"></div><div class="field"><label>Phone</label><input class="input" name="phone" type="tel" value="${esc(u?.phone || "")}" placeholder="024 000 0000"></div></div>
+      <div class="field"><label>Role</label><select class="input" name="role" ${self ? "disabled" : ""}>${Object.keys(ROLES).map((r) => `<option ${u?.role === r ? "selected" : ""}>${r}</option>`).join("")}</select>${self ? '<small class="hint">You can\'t change your own role.</small>' : ""}</div>
+      <div class="field"><label>${isNew ? "Temporary password" : "Set a new password (optional)"}</label><div class="flex gap"><input class="input" name="pw" type="password" ${isNew ? "required" : ""} minlength="8" autocomplete="new-password" style="flex:1"><button type="button" class="btn btn-ghost btn-sm" id="uGen">Generate</button></div><small class="hint">At least 8 characters with a letter and a number. ${self ? "" : "They'll be asked to change it when they first sign in."}</small></div>
+      ${isNew || self ? "" : `<label class="check"><input type="checkbox" name="active" ${u.active === false ? "" : "checked"}> Account active (untick to block sign-in)</label>`}
+      <div class="flex gap wrap"><button class="btn btn-red">${isNew ? "Create user" : "Save changes"}</button>${isNew || self ? "" : '<button type="button" class="btn btn-ghost" id="uDel" style="color:var(--red-600)">Delete user</button>'}</div>
+      <small class="muted" id="uMsg"></small></form>`);
+    const f = $("#uf");
+    photoInput($("#uPf"), (d) => { photo = d; $("#uPh").innerHTML = avatar({ photo }, "u-av lg"); });
+    $("#uPx")?.addEventListener("click", () => { photo = ""; $("#uPh").innerHTML = avatar({ name: f.name.value || "?" }, "u-av lg"); });
+    $("#uGen").onclick = () => { f.pw.value = gen(); f.pw.type = "text"; };
+    $("#uDel")?.addEventListener("click", () => {
+      const admins = DB.get("users", []).filter((x) => x.role === "System Administrator" && x.active !== false);
+      if (u.role === "System Administrator" && admins.length < 2) return ($("#uMsg").textContent = "You can't delete the only active administrator.");
+      if (!confirm(`Delete ${u.name}? They will no longer be able to sign in. Deactivating keeps their history instead.`)) return;
+      DB.set("users", DB.get("users", []).filter((x) => x.id !== u.id)); DB.log(me().name, `Deleted user ${u.name} (${u.role})`); closeDrawer(); ZS.toast("User deleted"); VIEWS.users.f(v);
+    });
+    f.onsubmit = async (e) => {
+      e.preventDefault(); const d = Object.fromEntries(new FormData(f)), all = DB.get("users", []), em = d.email.trim().toLowerCase();
+      if (all.some((x) => x.email.toLowerCase() === em && x.id !== u?.id)) return ($("#uMsg").textContent = "Another user already has this email.");
+      if (d.pw && !strong(d.pw)) return ($("#uMsg").textContent = "Password needs at least 8 characters with a letter and a number.");
+      const patch = { name: d.name.trim(), email: em, phone: d.phone.trim(), photo };
+      if (!self) patch.role = d.role;
+      if (d.pw) { patch.pass = await pwHash(d.pw); patch.mustChange = !self; }
+      if (isNew) {
+        const id = "U" + (Math.max(0, ...all.map((x) => +String(x.id).replace(/\D/g, "") || 0)) + 1);
+        all.push({ id, active: true, created: new Date().toISOString(), ...patch }); DB.set("users", all);
+        DB.log(me().name, `Added user ${patch.name} (${patch.role})`); ZS.toast("User created. Share the temporary password with them in person.");
+      } else {
+        if (!self && !d.active && u.role === "System Administrator" && all.filter((x) => x.role === "System Administrator" && x.active !== false && x.id !== u.id).length === 0) return ($("#uMsg").textContent = "You can't deactivate the only active administrator.");
+        if (!self) patch.active = !!d.active;
+        const was = { ...u }; saveUser(u.id, patch);
+        const ch = [patch.role && patch.role !== was.role && `role to ${patch.role}`, d.pw && "password reset", !self && patch.active !== (was.active !== false) && (patch.active ? "reactivated" : "deactivated")].filter(Boolean);
+        DB.log(me().name, `Updated user ${patch.name}${ch.length ? ": " + ch.join(", ") : ""}`); ZS.toast("User saved");
+      }
+      closeDrawer(); VIEWS.users.f(v); if (self) shell();
+    };
+  }
+
+  VIEWS.profile = { t: "My profile", f(v) {
+    const u = DB.get("users", []).find((x) => x.id === me().id) || me();
+    let photo = u.photo || "";
+    v.innerHTML = `<div class="prof-grid">
+      <form class="crd form" id="pf"><div class="crd-h"><h3>Profile</h3></div>
+        <div class="u-photo"><span id="pPh">${avatar(u, "u-av lg")}</span><label class="btn btn-ghost btn-sm">Change photo<input type="file" accept="image/*" id="pPf" hidden></label></div>
+        <div class="field"><label>Full name</label><input class="input" name="name" required value="${esc(u.name)}"></div>
+        <div class="field"><label>Phone</label><input class="input" name="phone" type="tel" value="${esc(u.phone || "")}"></div>
+        <div class="field"><label>Email (sign-in)</label><input class="input" value="${esc(u.email)}" disabled><small class="hint">Ask the system administrator to change your email or role.</small></div>
+        <div class="field"><label>Role</label><input class="input" value="${esc(u.role)}" disabled></div>
+        <button class="btn btn-red">Save profile</button></form>
+      <form class="crd form" id="cpf"><div class="crd-h"><h3>Change password</h3>${u.mustChange ? '<span class="st warn">Temporary password</span>' : ""}</div>
+        <div class="field"><label>Current password</label><input class="input" name="cur" type="password" required autocomplete="current-password"></div>
+        <div class="field"><label>New password</label><input class="input" name="pw" type="password" required minlength="8" autocomplete="new-password"><small class="hint">At least 8 characters with a letter and a number.</small></div>
+        <div class="field"><label>Confirm new password</label><input class="input" name="pw2" type="password" required autocomplete="new-password"></div>
+        <div class="login-err" id="cpMsg" hidden></div>
+        <button class="btn btn-dark">Update password</button>
+        <small class="muted">Last sign-in: ${u.lastLogin ? fmtD(u.lastLogin, 1) : "now"}</small></form></div>`;
+    photoInput($("#pPf"), (d) => { photo = d; $("#pPh").innerHTML = avatar({ photo }, "u-av lg"); });
+    $("#pf").onsubmit = (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); saveUser(u.id, { name: d.name.trim(), phone: d.phone.trim(), photo }); DB.log(d.name.trim(), "Updated own profile"); ZS.toast("Profile saved"); shell(); };
+    $("#cpf").onsubmit = async (e) => {
+      e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)), m = $("#cpMsg"), err = (t) => { m.hidden = false; m.textContent = t; };
+      const fresh = DB.get("users", []).find((x) => x.id === u.id);
+      if (!(await pwOk(fresh, d.cur))) return err("Your current password is not correct.");
+      if (!strong(d.pw)) return err("New password needs at least 8 characters with a letter and a number.");
+      if (d.pw !== d.pw2) return err("The new passwords don't match.");
+      if (d.pw === d.cur) return err("Choose a password different from the current one.");
+      saveUser(u.id, { pass: await pwHash(d.pw), mustChange: false }); DB.log(u.name, "Changed own password"); ZS.toast("Password updated"); VIEWS.profile.f(v);
+    };
   } };
 
   VIEWS.activity = { t: "Activity log", f(v) {
@@ -501,7 +598,7 @@
   // ---------------------------------------------------------------- boot
   addEventListener("DOMContentLoaded", () => {
     const as = new URLSearchParams(location.search).get("as"); // demo shortcut, e.g. ?as=U1
-    if (as) { const u = DB.get("users", []).find((x) => x.id === as); if (u) sessionStorage.setItem("zs_admin", JSON.stringify(u)); }
+    if (as) { const u = DB.get("users", []).find((x) => x.id === as); if (u) session(u); }
     me() ? shell() : login();
   });
 })();
