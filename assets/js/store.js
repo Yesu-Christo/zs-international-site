@@ -3,7 +3,7 @@
    the shape of every record here mirrors the planned collections. */
 window.DB = (() => {
   const NS = "zs_v2_";
-  const VERSION = 11;
+  const VERSION = 12;
   const get = (k, d = null) => { try { const v = localStorage.getItem(NS + k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const set = (k, v) => { localStorage.setItem(NS + k, JSON.stringify(v)); dispatchEvent(new CustomEvent("db:change", { detail: k })); return v; };
 
@@ -147,7 +147,7 @@ window.DB = (() => {
     const settings = {
       paystackPublicKey: "", whatsapp: ZS.company.whatsapp, momo: { network: "MTN MoMo", number: "054 581 1111", name: "ZS International Ltd" },
       bank: { name: "GCB Bank, Kumasi Main", account: "1234 5678 9012", accountName: "ZS International Limited" },
-      vat: 0, paystackFee: 1.95,
+      vat: 0, tax: { registered: true, tin: "" }, paystackFee: 1.95,
       deliveryZones: [{ zone: "Pick-up at our yard (Ejisu)", fee: 0 }, { zone: "Ejisu & environs", fee: 150 }, { zone: "Kumasi Metro", fee: 250 }, { zone: "Ashanti Region (other)", fee: 450 }, { zone: "Other regions", fee: 900 }],
       announcement: "Christmas offer: free delivery within Kumasi on roofing orders above GH₵ 15,000 until 31 December.",
       socials: ZS.company.socials,

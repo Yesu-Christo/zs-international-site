@@ -501,20 +501,49 @@ window.V2 = (() => {
   }
 
   // ---------------------------------------------------------------- invoice / receipt (shared with admin)
+  const UOM = (u = "") => ({ "per metre": "M", "per sheet": "SHT", "per tonne": "TON", "per machine": "UNIT", "per 6 m length": "LEN 6 m", "per 4 L tin": "TIN 4 L", "per 20 L bucket": "BKT 20 L", "per 20 kg bucket": "BKT 20 kg", "per 20 kg pail": "PAIL 20 kg", "per 25 kg pail": "PAIL 25 kg" })[u] || u.replace(/^per /, "").toUpperCase() || "PCS";
+  function words(n) {
+    const a = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"], t = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+    const h = (x) => (x >= 100 ? a[Math.floor(x / 100)] + " hundred" + (x % 100 ? " and " : "") : "") + (x % 100 < 20 ? a[x % 100] : t[Math.floor(x % 100 / 10)] + (x % 10 ? "-" + a[x % 10] : ""));
+    if (!n) return "zero"; const parts = []; [[1e9, "billion"], [1e6, "million"], [1e3, "thousand"], [1, ""]].forEach(([v, w]) => { const k = Math.floor(n / v) % 1000; if (k) parts.push(h(k) + (w ? " " + w : "")); });
+    const last = Math.floor(n) % 1000; if (parts.length > 1 && last && last < 100) return parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1]; return parts.join(", ");
+  }
+  const inWords = (amt) => { const c = Math.floor(amt + 1e-6), p = Math.round((amt - c) * 100); return (words(c) + " Ghana cedi" + (c === 1 ? "" : "s") + (p ? ", " + words(p) + " pesewa" + (p === 1 ? "" : "s") : "") + " only").replace(/^./, (x) => x.toUpperCase()); };
+  ZS.inWords = inWords;
+  // Ghana VAT (VAT Act 2025): prices are tax-inclusive; NHIL 2.5% + GETFund 2.5% + VAT 15% on the net value = 20%
+  ZS.taxSplit = (gross, st) => { const t = st.tax || {}; if (!t.registered) return null; const net = gross / 1.2; return { net, nhil: net * 0.025, getf: net * 0.025, vat: net * 0.15 }; };
+
   function invoice() {
     const o = DB.order(qs.get("id"));
     if (!o) { $("#inv").innerHTML = `<div class="empty"><h3>Document not found</h3></div>`; return; }
-    const st = S(), paid = o.paid >= o.total;
-    const d = new Date(o.date);
-    $("#inv").innerHTML = `<div class="print-sheet">
-      <div class="inv-head"><div class="flex center gap"><img src="${img("assets/img/logo/zs-mark.svg")}" width="74" alt=""><div><b style="font-family:var(--font-display);font-size:1.3rem;color:var(--navy-900)">ZS INTERNATIONAL LIMITED</b><br><small class="muted">${C.address}<br>${C.phoneDisplay} · ${C.email}</small></div></div>
-        <div style="text-align:right"><h2>${paid ? "RECEIPT" : "INVOICE"}</h2><div class="muted">${paid ? "RCT" : "INV"}-${o.id.split("-")[1]}</div><div style="margin-top:.6rem"><span class="stamp ${paid ? "" : "due"}">${paid ? "PAID" : "DUE"}</span></div></div></div>
-      <div class="kv" style="margin-bottom:1.5rem"><div><small>Billed to</small><b>${esc(o.customerName)}</b><br><small>${esc(o.phone)}</small></div><div><small>Date</small><b>${d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</b></div><div><small>Order</small><b>${o.id}</b></div><div><small>Payment</small><b>${esc(o.payment)}</b></div></div>
-      <table class="tbl"><thead><tr><th>#</th><th>Description</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Amount</th></tr></thead><tbody>
-      ${o.items.map((i, k) => `<tr><td>${k + 1}</td><td><b>${esc(i.name)}</b><br><small class="muted">${esc(i.label || DB.optLabel(ZS.byId(i.pid) || {}, i.opt || {}))}</small></td><td class="r">${i.qty}</td><td class="r">${M(i.price)}</td><td class="r">${M(i.qty * i.price)}</td></tr>`).join("")}</tbody></table>
-      <div style="margin-left:auto;max-width:340px;margin-top:1rem"><div class="sum-row"><span>Subtotal</span><b>${M(o.subtotal)}</b></div><div class="sum-row"><span>Delivery</span><b>${M(o.delivery)}</b></div>${o.fee ? `<div class="sum-row"><span>Processing fee</span><b>${M(o.fee)}</b></div>` : ""}<div class="sum-row total"><span>Total</span><span>${M(o.total)}</span></div><div class="sum-row"><span>Amount paid</span><b>${M(o.paid)}</b></div><div class="sum-row"><span>Balance due</span><b>${M(Math.max(0, o.total - o.paid))}</b></div></div>
-      ${paid ? "" : `<div class="buy-box mt-2"><b>Payment details</b><small>${st.momo.network}: ${st.momo.number} (${st.momo.name}) · ${st.bank.name}: ${st.bank.account} (${st.bank.accountName}). Use <b>${o.id}</b> as your reference.</small></div>`}
-      <p class="muted mt-2" style="font-size:.82rem">Thank you for your business. Goods remain the property of ZS International Limited until paid in full. Quick response · Efficient development · Quality service.</p></div>
+    const st = S(), paid = o.paid >= o.total, t = st.tax || {};
+    const d = new Date(o.date), dt = (x) => x.toLocaleDateString("en-GB"), cust = (DB.get("customers", []).find((c) => c.id === o.customer)) || {};
+    const no = o.id.split("-")[1], taxable = o.subtotal + (o.delivery || 0), tx = ZS.taxSplit(taxable, st);
+    const lines = o.items.map((i) => { const p = ZS.byId(i.pid) || {}; return { ...i, sku: p.sku || "", uom: UOM(i.unit || p.unit) }; });
+    $("#inv").innerHTML = `<div class="print-sheet inv2">
+      <div class="inv-head"><div class="flex center gap"><img src="${img("assets/img/logo/zs-mark.svg")}" width="64" alt=""><div><b class="inv-co">ZS INTERNATIONAL LIMITED</b><small>${C.address}<br>${C.phoneDisplay} · ${C.email}</small>${t.tin ? `<small><b>TIN / VAT No.</b> ${esc(t.tin)}</small>` : ""}</div></div>
+        <div class="inv-title"><h2>${paid ? "RECEIPT" : tx ? "TAX INVOICE" : "INVOICE"}</h2><span class="stamp ${paid ? "" : "due"}">${paid ? "PAID" : "DUE"}</span></div></div>
+      <div class="inv-boxes">
+        <div class="inv-box"><dl><dt>Client</dt><dd><b>${esc(o.customerName)}</b></dd><dt>Client ID</dt><dd>${esc(o.customer || "Walk-in")}</dd><dt>Phone</dt><dd>${esc(o.phone || "")}</dd>${cust.type ? `<dt>Account</dt><dd>${esc(cust.type)}</dd>` : ""}<dt>Served by</dt><dd>${esc(o.servedBy || ((o.channel || "").startsWith("Website") ? "Online shop" : "Sales desk"))}</dd></dl></div>
+        <div class="inv-box"><dl><dt>${paid ? "Receipt no." : "Invoice no."}</dt><dd><b>${paid ? "RCT" : "INV"}-${no}</b></dd><dt>Order ref.</dt><dd>${o.id}</dd><dt>Date</dt><dd>${dt(d)}</dd><dt>Currency</dt><dd>GHS (Ghana cedi)</dd><dt>Point of sale</dt><dd>${esc(o.channel || "Showroom")}</dd><dt>Payment</dt><dd>${esc(o.payment)}</dd></dl></div>
+      </div>
+      <div class="tbl-wrap"><table class="tbl inv-tbl"><thead><tr><th>#</th><th>Item code</th><th>Description</th><th>UOM</th><th class="r">Qty</th><th class="r">Unit price</th><th class="r">Disc %</th><th class="r">Amount</th></tr></thead><tbody>
+      ${lines.map((i, k) => `<tr><td>${k + 1}</td><td class="mono">${esc(i.sku)}</td><td><b>${esc(i.name)}</b>${i.label ? `<br><small class="muted">${esc(i.label)}</small>` : ""}</td><td>${esc(i.uom)}</td><td class="r">${i.qty.toLocaleString("en-GB")}</td><td class="r">${M(i.price)}</td><td class="r">${i.disc ? i.disc + "%" : "0"}</td><td class="r">${M(i.qty * i.price * (1 - (i.disc || 0) / 100))}</td></tr>`).join("")}
+      ${o.delivery ? `<tr><td></td><td class="mono">DEL</td><td><b>Delivery</b><br><small class="muted">${esc(o.zone || o.town || "")}</small></td><td>TRIP</td><td class="r">1</td><td class="r">${M(o.delivery)}</td><td class="r">0</td><td class="r">${M(o.delivery)}</td></tr>` : ""}</tbody></table></div>
+      <div class="inv-foot">
+        <div class="inv-words"><small>Amount in words</small><b>${inWords(o.total)}</b>
+          ${tx ? `<p class="muted">All prices include NHIL, GETFund levy and VAT.</p>` : ""}
+          ${paid ? "" : `<div class="buy-box mt-1"><b>Payment details</b><small>${st.momo.network}: ${st.momo.number} (${st.momo.name})<br>${st.bank.name}: ${st.bank.account} (${st.bank.accountName})<br>Use <b>${o.id}</b> as your reference.</small></div>`}</div>
+        <div class="inv-totals">
+          ${tx ? `<div class="sum-row"><span>Net before tax</span><b>${M(tx.net)}</b></div><div class="sum-row"><span>NHIL 2.5%</span><b>${M(tx.nhil)}</b></div><div class="sum-row"><span>GETFund levy 2.5%</span><b>${M(tx.getf)}</b></div><div class="sum-row"><span>VAT 15%</span><b>${M(tx.vat)}</b></div>` : `<div class="sum-row"><span>Subtotal</span><b>${M(o.subtotal)}</b></div>${o.delivery ? `<div class="sum-row"><span>Delivery</span><b>${M(o.delivery)}</b></div>` : ""}`}
+          ${o.fee ? `<div class="sum-row"><span>Paystack processing fee</span><b>${M(o.fee)}</b></div>` : ""}
+          <div class="sum-row total"><span>Total${tx ? " (tax incl.)" : ""}</span><span>${M(o.total)}</span></div>
+          <div class="sum-row"><span>Amount paid</span><b>${M(o.paid)}</b></div><div class="sum-row"><span>Balance due</span><b class="${o.total - o.paid > 0 ? "down" : ""}">${M(Math.max(0, o.total - o.paid))}</b></div></div>
+      </div>
+      <div class="inv-box inv-del"><b>Delivery address</b><dl><dt>Name</dt><dd>${esc(o.customerName)}</dd><dt>Contact</dt><dd>${esc(o.phone || "")}</dd><dt>Town / city</dt><dd>${esc(o.address || o.town || "Pick-up at yard")}</dd><dt>Zone</dt><dd>${esc(o.zone || "")}</dd><dt>Region</dt><dd>Ashanti</dd><dt>Country</dt><dd>Ghana</dd></dl></div>
+      <div class="inv-sign"><div><span></span><small>Received by (name & signature)</small></div><div><span></span><small>For ZS International Limited</small></div></div>
+      <p class="inv-terms">Goods remain the property of ZS International Limited until paid in full. Sheets cut to length cannot be returned. Check all items on delivery.</p>
+      <div class="inv-print"><span>ZS International business system</span><span>Printed on ${new Date().toLocaleString("en-GB")} · Page 1 / 1</span></div></div>
       <div class="flex gap mt-2 no-print"><button class="btn" onclick="print()">Print / save as PDF</button><a class="btn btn-ghost" href="track.html?id=${o.id}&phone=${encodeURIComponent(o.phone)}">Track order</a></div>`;
   }
 

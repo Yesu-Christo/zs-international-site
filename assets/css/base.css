@@ -794,3 +794,36 @@ html, body { overflow-x: clip; }
 @media (max-width: 1280px) { .nav a { padding: .55rem .6rem; font-size: .9rem; } }
 .studio { grid-template-columns: 280px minmax(0, 1fr); }
 .hero h1 { max-width: 17ch; }
+
+/* invoice (modelled on a Ghana tax invoice) */
+.inv2 { font-size: .9rem; }
+.inv2 .inv-head { align-items: flex-start; }
+.inv2 .inv-co { font-family: var(--font-display); font-size: 1.25rem; color: var(--navy-900); display: block; }
+.inv2 .inv-head small { display: block; color: var(--steel-500); line-height: 1.5; margin-top: .15rem; }
+.inv2 .inv-head small b { color: var(--navy-900); }
+.inv-title { text-align: right; display: grid; gap: .6rem; justify-items: end; }
+.inv-boxes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.4rem; }
+.inv-box { border: 1px solid var(--steel-300); border-radius: 10px; padding: .9rem 1.1rem; }
+.inv-box dl { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; margin: 0; }
+.inv-box dt { color: var(--steel-500); font-size: .82rem; }
+.inv-box dd { margin: 0; color: var(--navy-900); }
+.inv-tbl th { white-space: nowrap; }
+.inv-tbl td.mono { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; color: var(--steel-500); white-space: nowrap; }
+.inv-tbl td:nth-child(4) { white-space: nowrap; font-size: .82rem; }
+.inv-foot { display: grid; grid-template-columns: 1fr 340px; gap: 1.6rem; margin-top: 1.2rem; align-items: start; }
+.inv-words small { display: block; color: var(--steel-500); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
+.inv-words b { color: var(--navy-900); }
+.inv-words p { font-size: .82rem; margin: .5rem 0 0; }
+.inv-totals { border: 1px solid var(--steel-300); border-radius: 10px; padding: .5rem 1rem; }
+.inv-totals .sum-row b, .inv-totals .sum-row span:last-child { white-space: nowrap; }
+.inv-del { margin-top: 1.4rem; }
+.inv-del > b { display: block; margin-bottom: .5rem; color: var(--navy-900); }
+.inv-del dl { grid-template-columns: max-content 1fr max-content 1fr max-content 1fr; }
+.inv-sign { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-top: 2.6rem; }
+.inv-sign span { display: block; border-bottom: 1px solid var(--steel-400, #9aa3b2); height: 2rem; }
+.inv-sign small { color: var(--steel-500); font-size: .78rem; }
+.inv-terms { font-size: .78rem; color: var(--steel-500); margin: 1.4rem 0 0; }
+.inv-print { display: flex; justify-content: space-between; gap: 1rem; font-size: .74rem; color: var(--steel-500); font-style: italic; margin-top: .8rem; padding-top: .6rem; border-top: 1px solid var(--line); }
+@media (max-width: 700px) { .inv-boxes, .inv-foot, .inv-sign { grid-template-columns: 1fr; } .inv-del dl { grid-template-columns: max-content 1fr; } }
+@media print { .inv2 { font-size: 10.5pt; } .inv-boxes, .inv-foot { break-inside: avoid; } }
+.inv2 .buy-box small { text-transform: none; letter-spacing: 0; font-size: .85rem; line-height: 1.6; display: block; margin-top: .3rem; }
