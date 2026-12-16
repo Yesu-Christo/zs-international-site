@@ -740,3 +740,4 @@ html, body { overflow-x: clip; }
 .q-sw label { position: relative; } .q-sw input { left: 0; top: 0; width: 1px; height: 1px; }
 .q-spec .field:has(.q-sw) { grid-column: 1 / -1; }
 .info-list { align-content: start; align-self: start; }
+.cn-seal i.cn { background: #de2910; position: relative; } .cn-seal i.cn::after { content: "★"; position: absolute; left: 3px; top: -1px; font-size: 10px; color: #ffde00; font-style: normal; }

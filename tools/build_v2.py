@@ -19,12 +19,14 @@ write("v2/index.html", title="ZS International Limited | Roofing sheets, steel, 
     <section class="hero hero-3d"><div class="hero-media hero-slides dim" data-slides data-interval="6500" aria-hidden="true">
         <figure class="on"><img src="../assets/img/photos/steel-erection.webp" alt=""><figcaption>Steel structures, designed and built</figcaption></figure>
         <figure><img src="../assets/img/photos/warehouse-roofs.webp" alt="" loading="lazy"><figcaption>Roofing for homes, estates and warehouses</figcaption></figure>
-        <figure><img src="../assets/img/photos/welding.webp" alt="" loading="lazy"><figcaption>Cutting, drilling and fabrication</figcaption></figure>
+        <figure><img src="../assets/img/photos/beam-welder.webp" alt="" loading="lazy"><figcaption>Cutting, welding and fabrication</figcaption></figure>
+        <figure><img src="../assets/img/photos/rebar-yard.webp" alt="" loading="lazy"><figcaption>Steel sourced direct from Chinese mills</figcaption></figure>
+        <figure><img src="../assets/img/photos/rebar-team.webp" alt="" loading="lazy"><figcaption>Rebar and mesh for every slab</figcaption></figure>
         <figure><img src="../assets/img/photos/square-tubes.webp" alt="" loading="lazy"><figcaption>Hollow sections and purlins in stock</figcaption></figure>
       </div>
       <div class="container">
         <div>
-          <span class="eyebrow" style="color:#9db6ff">Akwaaba · 欢迎 · Ejisu – Kumasi</span>
+          <span class="eyebrow" style="color:#9db6ff">Akwaaba · Ejisu – Kumasi</span>
           <h1>Steel, roofing and paint, <em>ordered online.</em></h1>
           <p class="lead">Configure roofing sheets to your exact lengths, size beams in 3D, pay with Paystack or Mobile Money and track your delivery to site.</p>
           <div class="hero-cta"><a class="btn btn-red" href="shop.html">Shop materials <span data-icon="arrow"></span></a><a class="btn btn-ghost light" href="calculator.html">Roofing calculator</a></div>
