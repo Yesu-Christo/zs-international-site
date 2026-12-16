@@ -20,7 +20,7 @@ ZS.company = {
   email: "sales@zsinternational.com.gh",
   address: "PGC6+3X7, Kumasi – Ejisu Rd, Kumasi, Ghana",
   plusCode: "PGC6+3X7 Kumasi",
-  mapEmbed: "https://www.google.com/maps?q=PGC6%2B3X7%2C%20Kumasi%2C%20Ghana&z=16&output=embed",
+  mapEmbed: "https://www.google.com/maps?q=ZS%20INTERNATIONAL%20LIMITED%2C%20Kumasi%20-%20Ejisu%20Rd%2C%20Kumasi%2C%20Ghana&z=16&output=embed",
   mapLink: "https://www.google.com/maps/search/?api=1&query=PGC6%2B3X7%2C%20Kumasi%2C%20Ghana",
   hours: [
     ["Monday – Friday", "7:30 am – 5:30 pm"],

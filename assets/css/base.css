@@ -753,3 +753,19 @@ html, body { overflow-x: clip; }
 .card-media .card-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .45s ease; }
 .card-media .photo-chip { position: absolute; right: .7rem; bottom: .7rem; z-index: 2; font-size: .68rem; font-weight: 700; letter-spacing: .04em; color: #fff; background: rgba(5,13,36,.7); padding: .25rem .6rem; border-radius: 999px; opacity: 0; transition: opacity .45s ease; pointer-events: none; }
 .p-card:hover .card-photo, .p-card:focus-within .card-photo, .p-card:hover .photo-chip, .p-card:focus-within .photo-chip { opacity: 1; }
+
+/* product image carousel */
+.gal { position: relative; width: 100%; height: 100%; min-height: 320px; overflow: hidden; outline: none; }
+.gal-track { display: flex; height: 100%; transition: transform .5s var(--ease); }
+.gal-slide { flex: 0 0 100%; margin: 0; height: 100%; display: grid; place-items: center; background: #e9edf2; overflow: hidden; }
+.gal-slide img { width: 100%; height: 100%; object-fit: cover; }
+.gal-slide.zoom img { transform: scale(1.9); transform-origin: 38% 42%; }
+.gal-slide img[src*="/real/"] { object-fit: contain; padding: clamp(1rem, 4%, 2.4rem); }
+.gal-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: var(--navy-900); font-size: 1.6rem; line-height: 1; cursor: pointer; box-shadow: 0 4px 14px rgba(5,13,36,.18); display: grid; place-items: center; padding-bottom: 3px; }
+.gal-btn.prev { left: .8rem; } .gal-btn.next { right: .8rem; }
+.gal-btn:hover { background: #fff; }
+.gal-dots { position: absolute; left: 0; right: 0; bottom: .9rem; display: flex; justify-content: center; gap: .4rem; }
+.gal-dots button { width: 22px; height: 4px; border-radius: 4px; border: 0; padding: 0; background: rgba(255,255,255,.6); box-shadow: 0 0 0 1px rgba(5,13,36,.15); cursor: pointer; transition: width .3s, background .3s; }
+.gal-dots button.on { background: var(--navy-900); width: 34px; }
+.pm-media .gal { position: absolute; inset: 0; } .pm-media { position: relative; }
+.pd-photo .gal { position: absolute; inset: 0; } .pd-photo { position: relative; }

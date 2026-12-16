@@ -197,3 +197,31 @@
     new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.tagName === "IMG") tint(n); else scan(n); }))).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
   });
 })();
+
+/* Product image carousel: render, real photo and a close-up of the render.
+   ZS.gallery(product, imgFn, alt) returns HTML; ZS.bindGallery(root) wires it. */
+ZS.galleryImages = (p) => {
+  const list = [{ src: p.image }];
+  if (p.photo) list.push({ src: p.photo, cover: true });
+  (p.gallery || []).forEach((s) => list.push({ src: s, cover: true }));
+  if (!p.real && /products\//.test(p.image)) list.push({ src: p.image, zoom: true });
+  return list;
+};
+ZS.gallery = (p, img, alt) => {
+  const ims = ZS.galleryImages(p);
+  const slides = ims.map((m, k) => `<figure class="gal-slide${m.cover ? " cover" : ""}${m.zoom ? " zoom" : ""}"><img src="${img(m.src)}" alt="${alt}${m.cover ? ", photo" : m.zoom ? ", close-up" : ""}" ${k ? 'loading="lazy"' : ""}></figure>`).join("");
+  if (ims.length < 2) return `<div class="gal single"><div class="gal-track">${slides}</div></div>`;
+  return `<div class="gal" tabindex="0" aria-roledescription="carousel"><div class="gal-track">${slides}</div>
+    <button type="button" class="gal-btn prev" aria-label="Previous image">&#8249;</button><button type="button" class="gal-btn next" aria-label="Next image">&#8250;</button>
+    <div class="gal-dots">${ims.map((_, k) => `<button type="button" aria-label="Image ${k + 1}"${k ? "" : ' class="on"'}></button>`).join("")}</div></div>`;
+};
+ZS.bindGallery = (root) => {
+  const g = root.querySelector(".gal:not(.single)"); if (!g || g._b) return; g._b = 1;
+  const track = g.querySelector(".gal-track"), dots = [...g.querySelectorAll(".gal-dots button")], n = dots.length; let i = 0;
+  const go = (k) => { i = (k + n) % n; track.style.transform = `translateX(${-100 * i}%)`; dots.forEach((d, j) => d.classList.toggle("on", j === i)); };
+  g.querySelector(".prev").onclick = () => go(i - 1); g.querySelector(".next").onclick = () => go(i + 1);
+  dots.forEach((d, j) => (d.onclick = () => go(j)));
+  g.addEventListener("keydown", (e) => { if (e.key === "ArrowLeft") go(i - 1); if (e.key === "ArrowRight") go(i + 1); });
+  let x0 = null; g.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
+  g.addEventListener("touchend", (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; });
+};

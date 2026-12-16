@@ -130,7 +130,7 @@ window.V2 = (() => {
       <div class="pd-media">
         <div class="flex between center wrap gap"><div class="pd-tabs" id="pdTabs"><button class="on" data-t="photo">${I("image")} Photo</button>${HAS3D.includes(p.id) ? `<button data-t="3d">${I("cube")} Interactive 3D</button>` : ""}</div>
           ${HAS3D.includes(p.id) ? `<small class="muted">Adjust every dimension in 3D</small>` : ""}</div>
-        <div class="pd-photo" id="pdPhoto"><img src="${img(p.image)}" alt="${esc(p.name)}"></div>
+        <div class="pd-photo" id="pdPhoto">${ZS.gallery(p, img, esc(p.name))}</div>
         <div id="pdViewer" hidden></div>
         <div id="specNote" hidden class="panel" style="padding:1.1rem 1.3rem;display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap">
           <div><b>Custom specification</b><br><small class="muted">Sized something non-standard? Send these exact dimensions to our sales team.</small></div>
@@ -157,6 +157,7 @@ window.V2 = (() => {
         <div class="assure"><span>${I("truck")} Next-day delivery in Kumasi</span><span>${I("ruler")} Cut to your exact length</span><span>${I("shield")} Secure Paystack or MoMo</span><span>${I("phone")} Advice: ${C.phoneDisplay}</span></div>
         <h3 class="mt-2">Specifications</h3><table class="spec">${specs}</table>
       </div>`;
+    ZS.bindGallery($("#pd"));
     $("#related").innerHTML = rel.map(card).join("");
 
     // options

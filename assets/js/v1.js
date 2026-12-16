@@ -60,7 +60,7 @@ window.V1 = (() => {
     ].join("");
     m.querySelector(".modal-content").innerHTML = `
       <div class="pm">
-        <div class="pm-media"><img src="${img(p.image)}" alt="${p.name}"></div>
+        <div class="pm-media">${ZS.gallery(p, img, p.name)}</div>
         <div class="pm-body">
           <span class="eyebrow">${ZS.catById(p.category).name}${p.brand ? " · " + p.brand : ""}</span>
           <h2 style="font-size:1.9rem">${p.name}</h2>
@@ -73,6 +73,7 @@ window.V1 = (() => {
           </div>
         </div>
       </div>`;
+    ZS.bindGallery(m);
     m.classList.add("open");
   }
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-view]"); if (b) openProduct(b.dataset.view); });

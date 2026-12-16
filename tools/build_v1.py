@@ -94,7 +94,7 @@ write("v1/contact.html", title="Contact & quotations | ZS International Limited"
         <a class="btn btn-dark" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=PGC6%2B3X7%2C%20Kumasi%2C%20Ghana">Open in Google Maps</a>
       </div>
     </div></section>
-    <section style="padding-bottom:5rem"><div class="container"><iframe class="map" title="ZS International location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=PGC6%2B3X7%2C%20Kumasi%2C%20Ghana&z=16&output=embed"></iframe></div></section>
+    <section style="padding-bottom:5rem"><div class="container"><iframe class="map" title="ZS International location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=ZS%20INTERNATIONAL%20LIMITED%2C%20Kumasi%20-%20Ejisu%20Rd%2C%20Kumasi%2C%20Ghana&z=16&output=embed"></iframe></div></section>
     <style>@media(max-width:900px){#quote{grid-template-columns:1fr!important}}</style>''',
       scripts=JS + ["<script>V1.contact();</script>"])
 
