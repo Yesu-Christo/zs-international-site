@@ -131,7 +131,7 @@ window.V1 = (() => {
     const specFields = (p) => {
       if (!p) return `<div class="field q-wide"><label>Details</label><input data-k="details" placeholder="Size, scope or anything we should know"></div>`;
       const o = p.options || {}; let h = "";
-      if (o.colour) h += `<div class="field"><label>Colour</label><div class="q-sw">${o.colour.map((c, i) => { const col = ZS.colourById(c); return `<label title="${col.name}"><input type="radio" data-k="colour" name="c_${p.id}_${Math.random().toString(36).slice(2, 6)}" value="${col.name}" ${i ? "" : "checked"}><i style="background:${col.hex}"></i></label>`; }).join("")}</div></div>`;
+      if (o.colour) { const nm = "c_" + p.id + "_" + Math.random().toString(36).slice(2, 8); h += `<div class="field"><label>Colour <span class="q-sw-name">${ZS.colourById(o.colour[0]).name}</span></label><div class="q-sw" role="radiogroup">${o.colour.map((c, i) => { const col = ZS.colourById(c); return `<label title="${col.name}"><input type="radio" data-k="colour" name="${nm}" value="${col.name}" aria-label="${col.name}" ${i ? "" : "checked"}><i style="background:${col.hex}"></i></label>`; }).join("")}</div></div>`; }
       if (o.gauge) h += `<div class="field"><label>Gauge (thickness)</label><select data-k="gauge">${o.gauge.map((g) => `<option ${g.id === "0.40" ? "selected" : ""}>${g.label}</option>`).join("")}</select></div>`;
       if (o.size) h += `<div class="field"><label>Size</label><select data-k="size">${o.size.map((z) => `<option>${z.label}</option>`).join("")}</select></div>`;
       if (isRoof(p)) h += `<div class="field"><label>Number of sheets</label><input data-k="sheets" type="number" min="1" value="20"></div><div class="field"><label>Length per sheet (m)</label><input data-k="length" type="number" min="0.5" step="0.1" value="4.2"></div>`;
@@ -146,6 +146,7 @@ window.V1 = (() => {
       const s = row.querySelector("select"), spec = row.querySelector(".q-spec");
       const draw = () => { spec.innerHTML = s.value.startsWith("svc:") ? specFields(null) : s.value ? specFields(ZS.byId(s.value)) : ""; };
       s.addEventListener("change", draw);
+      spec.addEventListener("change", (e) => { if (e.target.matches('[data-k="colour"]')) { const n = spec.querySelector(".q-sw-name"); if (n) n.textContent = e.target.value; } });
       row.querySelector(".q-del").addEventListener("click", () => { if (wrap.children.length > 1) row.remove(); else { s.value = ""; draw(); } });
       if (pid) s.value = pid; draw();
     };

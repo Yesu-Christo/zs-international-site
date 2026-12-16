@@ -856,3 +856,13 @@ html, body { overflow-x: clip; }
 .roof-svg .rd-dim line { stroke: #4c5566; stroke-width: 1.2; }
 .roof-svg .rd-dim text { font: 600 19px var(--font-body, Inter, sans-serif); fill: #1b2333; paint-order: stroke; stroke: var(--steel-50, #f5f7fa); stroke-width: 5px; }
 .roof-svg .rd-cap { font: 500 17px var(--font-body, Inter, sans-serif); fill: #4c5566; }
+
+/* colour pickers: one clear selection with a tick and the colour name */
+.q-sw-name { font-weight: 500; color: var(--steel-500); margin-left: .35rem; }
+.q-sw { gap: 10px; }
+.q-sw i { width: 32px; height: 32px; position: relative; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--steel-300); transition: box-shadow .15s, transform .15s; }
+.q-sw label:hover i { transform: scale(1.06); }
+.q-sw input:checked + i { box-shadow: 0 0 0 2px var(--navy-900); }
+.q-sw input:checked + i::after, .opt-sw.on::after { content: ""; position: absolute; left: 50%; top: 45%; width: 7px; height: 12px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: translate(-50%, -50%) rotate(45deg); filter: drop-shadow(0 0 1px rgba(0,0,0,.6)); }
+.q-sw input:focus-visible + i { outline: 2px solid var(--blue-600, #2563eb); outline-offset: 3px; }
+.opt-sw { position: relative; }
