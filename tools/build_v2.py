@@ -26,7 +26,7 @@ write("v2/index.html", title="ZS International Limited | Roofing sheets, steel, 
       </div>
       <div class="container">
         <div>
-          <span class="eyebrow" style="color:#9db6ff">Akwaaba · Ejisu – Kumasi</span>
+          <span class="eyebrow" style="color:#9db6ff">Akwaaba · 欢迎 · Ejisu – Kumasi</span>
           <h1>Steel, roofing and paint, <em>ordered online.</em></h1>
           <p class="lead">Configure roofing sheets to your exact lengths, size beams in 3D, pay with Paystack or Mobile Money and track your delivery to site.</p>
           <div class="hero-cta"><a class="btn btn-red" href="shop.html">Shop materials <span data-icon="arrow"></span></a><a class="btn btn-ghost light" href="calculator.html">Roofing calculator</a></div>
