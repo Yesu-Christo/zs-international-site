@@ -866,3 +866,12 @@ html, body { overflow-x: clip; }
 .q-sw input:checked + i::after, .opt-sw.on::after { content: ""; position: absolute; left: 50%; top: 45%; width: 7px; height: 12px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: translate(-50%, -50%) rotate(45deg); filter: drop-shadow(0 0 1px rgba(0,0,0,.6)); }
 .q-sw input:focus-visible + i { outline: 2px solid var(--blue-600, #2563eb); outline-offset: 3px; }
 .opt-sw { position: relative; }
+
+/* header logo: more breathing room between the mark and the wordmark */
+.brand { gap: 1.05rem; }
+.brand img { width: 50px; }
+.brand-text b { letter-spacing: 0.045em; line-height: 1.05; }
+.brand-text span { margin-top: 8px; letter-spacing: 0.38em; }
+.header .container { gap: 2.5rem; }
+@media (max-width: 1200px) { .brand { gap: .85rem; } .brand-text b { letter-spacing: .03em; } .header .container { gap: 1.5rem; } }
+@media (max-width: 760px) { .brand { gap: .7rem; } .brand-text span { margin-top: 6px; letter-spacing: .26em; } }

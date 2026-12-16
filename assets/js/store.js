@@ -259,5 +259,16 @@ window.DB = (() => {
   addEventListener("DOMContentLoaded", api.updateBadge);
   // admin price / photo / stock edits flow straight into the public site
   ZS.products = get("products", ZS.products);
+  // admin Gallery & media edits: projects, service photos and home slides
+  const media = get("media", null);
+  if (media) {
+    if (media.projects) ZS.projects = media.projects;
+    if (media.services) ZS.services.forEach((x) => { if (media.services[x.id]) x.image = media.services[x.id]; });
+    if (media.hero) addEventListener("DOMContentLoaded", () => {
+      const box = document.querySelector(".hero-slides"); if (!box || !media.hero.length) return;
+      const src = (q) => (/^(data:|https?:|blob:)/.test(q) ? q : (ZS.base || "../") + q);
+      box.innerHTML = media.hero.map((h, i) => `<figure class="${i ? "" : "on"}">${h.video ? `<video src="${src(h.video)}" muted loop playsinline preload="auto"></video>` : `<img src="${src(h.src)}" alt="" ${i ? 'loading="lazy"' : ""}>`}<figcaption>${String(h.caption || "").replace(/</g, "&lt;")}</figcaption></figure>`).join("");
+    });
+  }
   return api;
 })();

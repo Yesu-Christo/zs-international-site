@@ -17,7 +17,7 @@
   // ---------------------------------------------------------------- auth + roles
   const ROLES = {
     "System Administrator": "*",
-    Management: ["help", "profile", "dashboard", "analytics", "orders", "quotes", "customers", "products", "inventory", "jobs", "suppliers", "finance", "newsletter", "content", "messages", "organogram", "activity"],
+    Management: ["help", "profile", "media", "dashboard", "analytics", "orders", "quotes", "customers", "products", "inventory", "jobs", "suppliers", "finance", "newsletter", "content", "messages", "organogram", "activity"],
     Sales: ["help", "profile", "dashboard", "orders", "pos", "quotes", "customers", "products", "messages"],
     "Inventory/Store": ["help", "profile", "dashboard", "inventory", "products", "jobs", "suppliers"],
     Procurement: ["help", "profile", "dashboard", "suppliers", "inventory", "products"],
@@ -40,7 +40,7 @@
     ["Sales", [["orders", "Orders", "cart"], ["pos", "New sale (POS)", "box"], ["quotes", "Quotations", "ruler"], ["customers", "Customers", "user"]]],
     ["Operations", [["products", "Products & prices", "beam"], ["inventory", "Inventory", "building"], ["jobs", "Processing jobs", "cog"], ["suppliers", "Suppliers & POs", "truck"]]],
     ["Finance", [["finance", "Finance", "shield"]]],
-    ["Marketing", [["newsletter", "Newsletter & email", "mail"], ["content", "Website & socials", "spark"], ["messages", "Messages", "phone"]]],
+    ["Marketing", [["newsletter", "Newsletter & email", "mail"], ["media", "Gallery & media", "box"], ["content", "Website & socials", "spark"], ["messages", "Messages", "phone"]]],
     ["Company", [["organogram", "Organogram", "user"], ["profile", "My profile", "user"], ["users", "Users & roles", "shield"], ["activity", "Activity log", "clock"], ["settings", "Settings", "cog"], ["help", "Staff guides", "spark"]]],
   ];
 
@@ -444,6 +444,77 @@
   } };
 
   // ---- website content + socials
+  // ---- gallery & media manager
+  const HERO0 = [["assets/img/photos/steel-erection.webp", "Steel structures, designed and built"], ["assets/img/photos/warehouse-roofs.webp", "Roofing for homes, estates and warehouses"], ["assets/img/photos/beam-welder.webp", "Cutting, welding and fabrication"], [null, "3TREES paints in stock at our Ejisu Road shop", "assets/video/paint-room.mp4"], ["assets/img/photos/rebar-yard.webp", "Steel sourced direct from Chinese mills"], ["assets/img/photos/rebar-team.webp", "Rebar and mesh for every slab"], ["assets/img/photos/square-tubes.webp", "Hollow sections and purlins in stock"]];
+  const media = () => { const m = DB.get("media", null) || {}; return { hero: m.hero || HERO0.map(([src, caption, video]) => (video ? { video, caption } : { src, caption })), projects: m.projects || ZS.projects.map((x) => ({ ...x })), services: m.services || {} }; };
+  const saveMedia = (m, what) => { try { DB.set("media", m); DB.log(me().name, what); ZS.toast("Saved. The website shows it on next load."); return true; } catch (e) { ZS.toast("Browser storage is full. Remove some uploaded photos first."); return false; } };
+  async function shrinkTo(file, max) { const url = URL.createObjectURL(file); const im = new Image(); im.src = url; await im.decode(); const k = Math.min(1, max / im.width); const c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url); return c.toDataURL("image/webp", 0.8); }
+  const pick = (multi) => new Promise((res) => { const i = document.createElement("input"); i.type = "file"; i.accept = "image/*"; i.multiple = !!multi; i.onchange = () => res([...i.files]); i.click(); });
+  const storeKB = () => Math.round(Object.keys(localStorage).reduce((a, k) => a + (localStorage.getItem(k) || "").length, 0) / 1024);
+  const tile = (src, i, n, extra = "", video) => `<div class="m-tile" data-i="${i}"><div class="m-img">${video ? `<video src="${ZS.img(video)}" muted></video><span class="m-tag">Video</span>` : `<img src="${ZS.img(src)}" alt="" loading="lazy">`}${i === 0 && extra === "main" ? '<span class="m-tag main">Main image</span>' : ""}</div>${extra && extra !== "main" ? extra : ""}<div class="m-act"><button type="button" class="icon-btn" data-mv="-1" ${i ? "" : "disabled"} title="Move left">‹</button><button type="button" class="icon-btn" data-mv="1" ${i < n - 1 ? "" : "disabled"} title="Move right">›</button><span class="sp"></span>${video ? "" : '<button type="button" class="btn btn-ghost btn-xs" data-rep>Replace</button>'}<button type="button" class="btn btn-ghost btn-xs m-del" data-del>Delete</button></div></div>`;
+  const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return arr; [arr[i], arr[j]] = [arr[j], arr[i]]; return arr; };
+
+  VIEWS.media = { t: "Gallery & media", f(v) {
+    let tab = v._tab || "products", pid = v._pid || ZS.products[0].id;
+    const draw = () => {
+      v._tab = tab; v._pid = pid;
+      const tabs = [["products", "Product photos"], ["projects", "Projects gallery"], ["hero", "Home page slides"], ["services", "Service photos"]];
+      let body = "";
+      if (tab === "products") {
+        const p = DB.get("products", []).find((x) => x.id === pid); const list = [p.image, ...(p.photo ? [p.photo] : []), ...(p.gallery || [])];
+        body = `<div class="crd-h"><div><h3>${esc(p.name)}</h3><small>The first image is the main picture in the shop. The rest show in the product's photo carousel.</small></div><div class="toolbar"><select id="mProd">${ZS.categories.map((c) => `<optgroup label="${c.name}">${DB.get("products", []).filter((x) => x.category === c.id).map((x) => `<option value="${x.id}" ${x.id === pid ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("")}</select><button class="btn btn-red btn-sm" data-add>+ Add photos</button><a class="btn btn-ghost btn-sm" target="_blank" href="../product.html?id=${p.id}">View on site</a></div></div>
+          <div class="m-grid">${list.map((src, i) => tile(src, i, list.length, "main")).join("")}</div>`;
+      } else if (tab === "projects") {
+        const m = media();
+        body = `<div class="crd-h"><div><h3>${m.projects.length} projects</h3><small>Shown on the Projects page. The first three also appear on the home page.</small></div><div class="toolbar"><button class="btn btn-red btn-sm" data-add>+ Add project</button><a class="btn btn-ghost btn-sm" target="_blank" href="../projects.html">View on site</a></div></div>
+          <div class="m-grid wide">${m.projects.map((x, i) => tile(x.image, i, m.projects.length, `<div class="m-fields"><input class="input" data-f="title" value="${esc(x.title)}" placeholder="Project title"><div class="form-row"><input class="input" data-f="type" value="${esc(x.type)}" placeholder="Type, e.g. Roofing"><input class="input" data-f="stats" value="${esc(x.stats)}" placeholder="Key facts"></div></div>`)).join("")}</div>`;
+      } else if (tab === "hero") {
+        const m = media();
+        body = `<div class="crd-h"><div><h3>${m.hero.length} slides</h3><small>The slideshow behind the home page headline. Wide landscape photos work best.</small></div><div class="toolbar"><button class="btn btn-red btn-sm" data-add>+ Add slides</button><a class="btn btn-ghost btn-sm" target="_blank" href="../index.html">View on site</a></div></div>
+          <div class="m-grid wide">${m.hero.map((x, i) => tile(x.src, i, m.hero.length, `<div class="m-fields"><input class="input" data-f="caption" value="${esc(x.caption || "")}" placeholder="Caption"></div>`, x.video)).join("")}</div>`;
+      } else {
+        const m = media();
+        body = `<div class="crd-h"><div><h3>Service photos</h3><small>One photo per service on the Services page.</small></div><a class="btn btn-ghost btn-sm" target="_blank" href="../services.html">View on site</a></div>
+          <div class="m-grid wide">${ZS.services.map((x, i) => `<div class="m-tile" data-i="${i}"><div class="m-img"><img src="${ZS.img(m.services[x.id] || x.image)}" alt=""></div><div class="m-fields"><b>${esc(x.name)}</b></div><div class="m-act"><span class="sp"></span><button type="button" class="btn btn-ghost btn-xs" data-rep>Replace</button>${m.services[x.id] ? '<button type="button" class="btn btn-ghost btn-xs" data-reset>Use original</button>' : ""}</div></div>`).join("")}</div>`;
+      }
+      v.innerHTML = `<div class="tabs m-tabs">${tabs.map(([k, t]) => `<button data-t="${k}" class="${k === tab ? "on" : ""}">${t}</button>`).join("")}</div><div class="crd">${body}</div><small class="muted">Photos are resized and compressed when you upload them. This demo keeps them in the browser (about ${storeKB()} KB used of roughly 5,000 KB); the live system stores them in cloud storage.</small>`;
+    };
+    const prodList = (p) => [p.image, ...(p.photo ? [p.photo] : []), ...(p.gallery || [])];
+    const saveProd = (list, what) => { const ps = DB.get("products", []), p = ps.find((x) => x.id === pid); p.image = list[0]; delete p.photo; p.gallery = list.slice(1); try { DB.set("products", ps); DB.log(me().name, `${what}: ${p.name}`); ZS.toast("Saved. The shop shows it straight away."); } catch (e) { ZS.toast("Browser storage is full. Remove some uploaded photos first."); } };
+    v.onchange = (e) => {
+      if (e.target.id === "mProd") { pid = e.target.value; draw(); return; }
+      const f = e.target.dataset.f; if (!f) return; const i = +e.target.closest("[data-i]").dataset.i, m = media();
+      (tab === "projects" ? m.projects : m.hero)[i][f] = e.target.value; saveMedia(m, `Edited ${tab === "projects" ? "project" : "home slide"} text`);
+    };
+    v.onclick = async (e) => {
+      const t = e.target.closest("[data-t]"); if (t) { tab = t.dataset.t; return draw(); }
+      const at = e.target.closest("[data-i]"), i = at ? +at.dataset.i : -1;
+      const big = tab === "hero" ? 1600 : 1000;
+      if (e.target.closest("[data-add]")) {
+        const files = await pick(true); if (!files.length) return; const srcs = []; for (const f of files) srcs.push(await shrinkTo(f, big));
+        if (tab === "products") saveProd([...prodList(DB.get("products", []).find((x) => x.id === pid)), ...srcs], `Added ${srcs.length} photo(s)`);
+        else { const m = media(); if (tab === "projects") srcs.forEach((src) => m.projects.push({ title: "New project", type: "Steel structure", stats: "", image: src })); else srcs.forEach((src) => m.hero.push({ src, caption: "" })); saveMedia(m, `Added ${srcs.length} ${tab === "projects" ? "project(s)" : "home slide(s)"}`); }
+        return draw();
+      }
+      if (i < 0) return;
+      if (e.target.closest("[data-rep]")) {
+        const [f] = await pick(false); if (!f) return; const src = await shrinkTo(f, big);
+        if (tab === "products") { const l = prodList(DB.get("products", []).find((x) => x.id === pid)); l[i] = src; saveProd(l, "Replaced a photo"); }
+        else { const m = media(); if (tab === "projects") m.projects[i].image = src; else if (tab === "hero") { m.hero[i] = { src, caption: m.hero[i].caption }; } else m.services[ZS.services[i].id] = src; saveMedia(m, `Replaced a ${tab === "services" ? "service" : tab === "projects" ? "project" : "home slide"} photo`); }
+        return draw();
+      }
+      if (e.target.closest("[data-reset]")) { const m = media(); delete m.services[ZS.services[i].id]; saveMedia(m, "Restored original service photo"); return draw(); }
+      const mv = e.target.closest("[data-mv]");
+      if (mv) { const d = +mv.dataset.mv; if (tab === "products") saveProd(move(prodList(DB.get("products", []).find((x) => x.id === pid)), i, d), "Reordered photos"); else { const m = media(); move(tab === "projects" ? m.projects : m.hero, i, d); saveMedia(m, `Reordered ${tab === "projects" ? "projects" : "home slides"}`); } return draw(); }
+      if (e.target.closest("[data-del]")) {
+        if (tab === "products") { const l = prodList(DB.get("products", []).find((x) => x.id === pid)); if (l.length < 2) return ZS.toast("A product needs at least one photo"); if (!confirm("Delete this photo?")) return; l.splice(i, 1); saveProd(l, "Deleted a photo"); }
+        else { const m = media(), arr = tab === "projects" ? m.projects : m.hero; if (arr.length < 2) return ZS.toast("Keep at least one"); if (!confirm(tab === "projects" ? `Delete the project "${arr[i].title}"?` : "Delete this slide?")) return; arr.splice(i, 1); saveMedia(m, `Deleted a ${tab === "projects" ? "project" : "home slide"}`); }
+        return draw();
+      }
+    };
+    draw();
+  } };
+
   VIEWS.content = { t: "Website & socials", f(v) {
     const s = DB.settings();
     v.innerHTML = `<div class="g2"><form class="crd form" id="wf"><div class="crd-h"><h3>Website announcement bar</h3></div><div class="field"><textarea class="input" name="announcement" style="min-height:90px">${esc(s.announcement)}</textarea><small class="hint">Shown at the top of every shop page. Leave empty to hide.</small></div>
