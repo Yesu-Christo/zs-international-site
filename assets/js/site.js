@@ -225,3 +225,22 @@ ZS.bindGallery = (root) => {
   let x0 = null; g.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
   g.addEventListener("touchend", (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) go(i + (dx < 0 ? 1 : -1)); x0 = null; });
 };
+
+/* Show / hide toggle on every password field (works for fields added later too). */
+(() => {
+  const eye = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const shut = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7a9.9 9.9 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+  const css = document.createElement("style");
+  css.textContent = ".pw-wrap{position:relative;display:block}.pw-wrap input{width:100%;padding-right:3rem!important}.pw-eye{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);width:38px;height:38px;display:grid;place-items:center;border:0;background:none;color:#6b7380;border-radius:8px;cursor:pointer}.pw-eye:hover{color:#0a1a3f;background:rgba(10,26,63,.06)}.pw-eye:focus-visible{outline:2px solid #2563eb}";
+  document.head.append(css);
+  const enhance = (root) => (root.querySelectorAll ? root.querySelectorAll('input[type="password"]:not([data-pw])') : []).forEach((inp) => {
+    inp.dataset.pw = "1";
+    const wrap = document.createElement("span"); wrap.className = "pw-wrap";
+    inp.parentNode.insertBefore(wrap, inp); wrap.append(inp);
+    const b = document.createElement("button"); b.type = "button"; b.className = "pw-eye"; b.innerHTML = eye; b.setAttribute("aria-label", "Show password"); b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => { const show = inp.type === "password"; inp.type = show ? "text" : "password"; b.innerHTML = show ? shut : eye; b.setAttribute("aria-label", show ? "Hide password" : "Show password"); b.setAttribute("aria-pressed", String(show)); inp.focus(); });
+    wrap.append(b);
+  });
+  const start = () => { enhance(document); new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && enhance(n.matches?.('input[type="password"]') ? n.parentNode : n)))).observe(document.body, { childList: true, subtree: true }); };
+  document.readyState === "loading" ? addEventListener("DOMContentLoaded", start) : start();
+})();
