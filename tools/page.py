@@ -80,7 +80,7 @@ def store_section(shop_link):
         <h2>Trusted Chinese brands, built for Ghanaian sites.</h2>
         <p class="lead">We bring in proven products from leading Chinese manufacturers such as <b>3TREES</b> paints and <b>XCMG</b> machinery. Our Ghanaian team in Ejisu then cuts, fabricates and delivers them to your site.</p>
         <ul class="ticks"><li>Genuine 3TREES paints and coatings, in stock at our yard</li><li>Steel and roofing rolled and cut here in Kumasi</li><li>Sourced from Chinese mills, delivered across Ghana</li></ul>
-        <div class="cn-seal" aria-hidden="true"><span>中国</span><i></i><span>加纳</span><small>China · Ghana partnership</small></div>
+        
       </div>
       <div class="store-show" data-reveal data-delay=".08">
         <div class="store-frame" data-slides data-interval="5000">{figs}</div>
