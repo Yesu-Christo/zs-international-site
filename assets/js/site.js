@@ -48,6 +48,10 @@
   ZS.icon = (n, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ""}</svg>`;
   ZS.waIcon = WA;
   document.querySelectorAll("[data-icon]").forEach((el) => (el.innerHTML = ZS.icon(el.dataset.icon)));
+  ZS.socialLinks = () => [["fb", "Facebook", "facebook"], ["ig", "Instagram", "instagram"], ["tt", "TikTok", "tiktok"], ["in", "LinkedIn", "linkedin"], ["yt", "YouTube", "youtube"]].map(([icon, name, k]) => {
+    const own = ((window.DB && DB.settings && (DB.settings().socials || {})[k]) || "").trim();
+    return { icon, name, key: k, url: /^https?:\/\//.test(own) ? own : C.socials[k] };
+  });
   ZS.img = (p) => (p && /^(data:|https?:|blob:)/.test(p) ? p : BASE + p);
 
   // ---------------------------------------------------------------- nav config
@@ -85,9 +89,7 @@
     const shopLinks = VER === "v2"
       ? `<li><a href="shop.html?cat=roofing">Roofing sheets</a></li><li><a href="shop.html?cat=structural">Structural steel</a></li><li><a href="shop.html?cat=purlins">Purlins & tubes</a></li><li><a href="shop.html?cat=paints">3TREES paints</a></li><li><a href="shop.html?cat=machinery">Machinery</a></li>`
       : `<li><a href="products.html#roofing">Roofing sheets</a></li><li><a href="products.html#structural">Structural steel</a></li><li><a href="products.html#purlins">Purlins & tubes</a></li><li><a href="products.html#paints">3TREES paints</a></li><li><a href="products.html#machinery">Machinery</a></li>`;
-    const socials = VER === "v2"
-      ? `<div class="socials">${[["fb", "Facebook", "facebook"], ["ig", "Instagram", "instagram"], ["tt", "TikTok", "tiktok"], ["in", "LinkedIn", "linkedin"], ["yt", "YouTube", "youtube"]].map(([i, t, k]) => { const u = ((window.DB && DB.settings && (DB.settings().socials || {})[k]) || C.socials[k] || "").trim(); const live = /^https?:/.test(u); return `<a href="${live ? u : "contact.html#socials"}"${live ? ' target="_blank" rel="noopener"' : ""} aria-label="${t}" title="${t}">${ZS.icon(i)}</a>`; }).join("")}</div>`
-      : "";
+    const socials = `<div class="socials">${ZS.socialLinks().map((x) => `<a href="${x.url}" target="_blank" rel="noopener" aria-label="${x.name}" title="${x.name}">${ZS.icon(x.icon)}</a>`).join("")}</div>`;
     const newsletter = VER === "v2"
       ? `<h4>Newsletter</h4><p>Price updates, new colours and site tips, once a month.</p><form class="nl-form" data-newsletter style="display:flex;gap:.5rem;margin-top:.8rem"><input class="input" type="email" required placeholder="Your email" aria-label="Email" style="background:#0f1d44;border-color:#22336a;color:#fff"><button class="btn btn-red btn-sm">Join</button></form>`
       : `<h4>Visit us</h4><p>${C.address}</p><a class="link-arrow" style="color:#9db6ff" href="${C.mapLink}" target="_blank" rel="noopener">Get directions ${ZS.icon("arrow")}</a>`;
@@ -243,4 +245,12 @@ ZS.bindGallery = (root) => {
   });
   const start = () => { enhance(document); new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.nodeType === 1 && enhance(n.matches?.('input[type="password"]') ? n.parentNode : n)))).observe(document.body, { childList: true, subtree: true }); };
   document.readyState === "loading" ? addEventListener("DOMContentLoaded", start) : start();
+})();
+
+/* "Follow us" rows (contact page): labelled buttons that open each platform in a new tab */
+(() => {
+  const fill = () => document.querySelectorAll("[data-socials]").forEach((el) => {
+    el.innerHTML = ZS.socialLinks().map((x) => `<a href="${x.url}" target="_blank" rel="noopener">${ZS.icon(x.icon)}<span>${x.name}</span></a>`).join("");
+  });
+  document.readyState === "loading" ? addEventListener("DOMContentLoaded", fill) : fill();
 })();

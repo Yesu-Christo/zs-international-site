@@ -875,3 +875,7 @@ html, body { overflow-x: clip; }
 .header .container { gap: 2.5rem; }
 @media (max-width: 1200px) { .brand { gap: .85rem; } .brand-text b { letter-spacing: .03em; } .header .container { gap: 1.5rem; } }
 @media (max-width: 760px) { .brand { gap: .7rem; } .brand-text span { margin-top: 6px; letter-spacing: .26em; } }
+.soc-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .7rem; }
+.soc-row a { display: inline-flex; align-items: center; gap: .45rem; padding: .45rem .85rem; border: 1px solid var(--line); border-radius: 999px; font-size: .85rem; font-weight: 600; color: var(--navy-900); background: #fff; transition: border-color .2s, background .2s; }
+.soc-row a:hover { border-color: var(--navy-900); background: var(--steel-50); }
+.soc-row svg { width: 16px; height: 16px; }

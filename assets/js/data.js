@@ -28,7 +28,8 @@ ZS.company = {
     ["Sunday", "Closed"],
   ],
   socials: {
-    facebook: "#", instagram: "#", tiktok: "#", linkedin: "#", youtube: "#", x: "#",
+    // placeholders until ZS opens its accounts: each opens the platform itself; set the real page in admin > Website & socials
+    facebook: "https://www.facebook.com/", instagram: "https://www.instagram.com/", tiktok: "https://www.tiktok.com/", linkedin: "https://www.linkedin.com/", youtube: "https://www.youtube.com/", x: "https://x.com/",
   },
 };
 
