@@ -68,7 +68,7 @@
       <div class="demo-ribbon">Demo preview of the ${VER === "v2" ? "Version 2 (website, online shop and management system)" : "Version 1 (company website)"} for ZS International. Prices and stock are sample data. <a href="${BASE}index.html">Back to the demo hub</a></div>
       <div class="topbar"><div class="container">
         <div class="tb-left"><a href="tel:${C.phoneIntl}">${ZS.icon("phone")}${C.phoneDisplay}</a><a class="tb-hide" href="mailto:${C.email}">${ZS.icon("mail")}${C.email}</a><span class="tb-hide">${ZS.icon("pin")}Kumasi – Ejisu Road, Kumasi</span></div>
-        <div class="tb-right"><span class="tb-hide">${ZS.icon("clock")}Mon – Sat, 7:30 am – 5:30 pm</span>${VER === "v2" ? `<a href="guides.html">${ZS.icon("spark")}Help & guides</a><a href="account.html">${ZS.icon("user")}My orders</a>` : ""}</div>
+        <div class="tb-right"><span class="tb-hide">${ZS.icon("clock")}Mon – Sat, 7:30 am – 5:30 pm</span>${VER === "v2" ? `<a href="guides.html">${ZS.icon("spark")}Help & guides</a><a href="account.html" id="tbAcct">${ZS.icon("user")}${ZS.acct && ZS.acct.me() ? "Hi, " + ZS.acct.me().name.split(" ")[0] : "Sign in / My orders"}</a>` : ""}</div>
       </div></div>
       <header class="header" id="hdr"><div class="container">
         ${brand()}

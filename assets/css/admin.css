@@ -142,3 +142,8 @@ body.admin { background: #f3f5f9; min-height: 100vh; }
 .pos-row { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(110px, 1fr)) auto; align-items: end; }
 .adm .ticks li > span { display: block; }
 .org > ul { width: max-content; margin: 0 auto; }
+
+.help-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+.help-card { border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.2rem; display: grid; gap: .5rem; align-content: start; }
+.help-card p { margin: 0; font-size: .9rem; } .help-card ol { margin: 0 0 .4rem; padding-left: 1.2rem; font-size: .88rem; color: var(--steel-700); }
+.help-card .btn { justify-self: start; }

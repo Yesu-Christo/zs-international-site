@@ -167,12 +167,9 @@ write("v2/track.html", title="Track your order" + T, version=V, page="track", de
       <form class="panel form" id="tForm"><div class="form-row" style="grid-template-columns:1fr 1fr auto;align-items:end"><div class="field"><label>Order number</label><input id="tid" required placeholder="ZS-1234"></div><div class="field"><label>Phone number</label><input id="tphone" type="tel" placeholder="024 000 0000"></div><button class="btn btn-red" style="height:48px">Track</button></div><small class="muted" id="hint"></small></form>
       <div id="tResult"></div></div></section>''', scripts=run("track"))
 
-write("v2/account.html", title="My orders" + T, version=V, page="account", desc="Look up your orders.",
-      body=page_hero("My orders", "Your order history", "Look up every order, invoice and receipt linked to your phone number.", [("Home", "index.html"), ("My orders", None)]) + '''
-    <section class="section" style="padding-top:3rem"><div class="container" style="max-width:980px;display:grid;gap:1.5rem">
-      <form class="panel form" id="aForm"><div class="form-row" style="grid-template-columns:1fr auto;align-items:end"><div class="field"><label>Phone number used for your orders</label><input id="aphone" type="tel" required placeholder="024 000 0000"></div><button class="btn btn-red" style="height:48px">Find my orders</button></div><small class="muted" id="ahint"></small>
-      <small class="muted">In the full system customers receive a one-time SMS code before their history is shown.</small></form>
-      <div id="aResult"></div></div></section>''', scripts=run("account"))
+write("v2/account.html", title="My account" + T, version=V, page="account", desc="Sign in to see your orders, receipts and saved addresses.",
+      body=page_hero("My account", "Your orders, receipts and addresses", "Create a free account to keep every receipt and invoice in one place, save delivery addresses and check out faster.", [("Home", "index.html"), ("My account", None)]) + '''
+    <section class="section" style="padding-top:3rem"><div class="container" id="acct"></div></section>''', scripts=run("account"))
 
 # ------------------------------------------------------------ quote + calculators
 write("v2/quote.html", title="Request a quotation" + T, version=V, page="quote", desc="Request an itemised quotation for roofing, steel, fabrication or machinery.",
@@ -256,11 +253,11 @@ write("v2/contact.html", title="Contact" + T, version=V, page="contact", desc="C
       <div class="info-list">
         <div class="info"><span class="ico" data-icon="phone"></span><div><b>Call us</b><a href="tel:+233545811111">054 581 1111</a><br><a href="tel:+233201405477">020 140 5477</a> · <a href="tel:+233503889454">050 388 9454</a></div></div>
         <div class="info"><span class="ico" data-icon="mail"></span><div><b>Email</b><a href="mailto:sales@zsinternational.com.gh">sales@zsinternational.com.gh</a></div></div>
-        <div class="info"><span class="ico" data-icon="pin"></span><div><b>Visit</b><span>PGC6+3X7, Kumasi – Ejisu Rd, Kumasi, Ghana</span></div></div>
+        <div class="info" id="visitInfo"><span class="ico" data-icon="pin"></span><div><b>Visit the shop and yard</b><span>PGC6+3X7, Kumasi – Ejisu Rd, Kumasi, Ghana</span><br><a id="mapDir" class="link-arrow" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=ZS+INTERNATIONAL+LIMITED,+Kumasi+-+Ejisu+Rd,+Kumasi">Get directions in Google Maps <span data-icon="arrow"></span></a></div></div>
         <div class="info"><span class="ico" data-icon="clock"></span><div style="flex:1"><b>Opening hours</b><div id="hours"></div></div></div>
         <div class="info" id="socials"><span class="ico" data-icon="spark"></span><div><b>Follow us</b><span>Facebook, Instagram, TikTok, LinkedIn and YouTube pages are launching soon. Until then, <a href="https://wa.me/233545811111" target="_blank" rel="noopener" style="text-decoration:underline">chat with us on WhatsApp</a>.</span></div></div>
       </div></div></section>
-    <section style="padding-bottom:5rem"><div class="container"><iframe class="map" title="ZS International location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=ZS%20INTERNATIONAL%20LIMITED%2C%20Kumasi%20-%20Ejisu%20Rd%2C%20Kumasi%2C%20Ghana&z=16&output=embed"></iframe></div></section>
+    <section style="padding-bottom:5rem"><div class="container" id="mapWrap"><iframe class="map" title="ZS International location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=ZS%20INTERNATIONAL%20LIMITED%2C%20Kumasi%20-%20Ejisu%20Rd%2C%20Kumasi%2C%20Ghana&z=16&output=embed"></iframe></div></section>
     <style>@media(max-width:900px){#cwrap{grid-template-columns:1fr!important}}</style>''', scripts=run("contact"))
 
 DELIVERY = '''<h2>Delivery</h2><p>Pick-up from our Kumasi – Ejisu Road yard is free. Delivery fees are shown at checkout by zone: Ejisu and environs, Kumasi Metro, the rest of Ashanti Region and other regions. Orders paid before 2 pm are usually delivered in Kumasi the next working day. Long sheets above 8 m and heavy steel may need site access for a long truck or crane; our logistics team will call to confirm.</p>

@@ -33,6 +33,32 @@
       { sel: "#roofForm", t: "Enter your building", x: "Length, width, roof type and pitch. Choose the profile, gauge and colour." },
       { sel: "#rOut", t: "Instant estimate", x: "Number of sheets, ridge caps, screws, purlins and the cost." },
       { sel: "#rAdd", t: "Straight to the cart", x: "Add the exact sheets to your cart in one click." } ] },
+    account: { title: "Create your account", steps: [
+      { sel: "#aTabs, #mTabs", t: "Sign in or create an account", x: "New here? Choose Create account. It's free and takes a minute. Already have one? Sign in with your email." },
+      { sel: "#aIn, #aUp, .acct-kpis", t: "Your details", x: "We use your phone for delivery calls and your email for receipts and order updates." },
+      { sel: "#aDemo, #aOut", t: "Try the demo account", x: "For this demo you can sign in to a sample customer account to see orders, receipts and saved addresses." },
+      { sel: ".acct-why, #mBody", t: "What you get", x: "Every receipt and invoice in one place, saved addresses for faster checkout, and order updates by email." } ] },
+    orders: { title: "Get receipts and reorder", steps: [
+      { sel: "#mTabs, #aDemo", t: "Your account", x: "Sign in first (use the demo account here). Your orders, receipts, addresses and emails are in these tabs." },
+      { sel: ".acct-kpis", t: "At a glance", x: "How many orders you've placed, what you've spent and any balance still owed." },
+      { sel: ".acct-order", t: "Each order", x: "Status, items and total. Track it, open the receipt or invoice, or press Buy again to reorder the same materials." },
+      { sel: '#mTabs [data-t="receipts"]', t: "Receipts & invoices", x: "Every document in one list, ready to print or save as PDF for your records or your client." } ] },
+    findus: { title: "Find our shop and yard", steps: [
+      { sel: "#visitInfo", t: "Our address", x: "We're on the Kumasi – Ejisu Road. Press Get directions and Google Maps takes you to our gate." },
+      { sel: "#hours", t: "Opening hours", x: "Come in Monday to Saturday. The yard loads trucks until closing." },
+      { sel: "#mapWrap", t: "On the map", x: "Zoom in to see the road and landmarks around the shop." },
+      { sel: "#cForm", t: "Message us first", x: "Send your list before you come and we'll have it ready, or call and WhatsApp us using the numbers above." } ] },
+    shop: { title: "Find what you need", steps: [
+      { sel: "#catList", t: "Categories", x: "Roofing sheets, structural steel, purlins and tubes, 3TREES paints and machinery." },
+      { sel: "#q", t: "Search", x: "Type a product name such as IBR, H-beam or emulsion." },
+      { sel: "#sort", t: "Sort", x: "Sort by price or name." },
+      { sel: "#inStock", up: "label", t: "In stock only", x: "Hide anything we need to order in." },
+      { sel: ".p-card", t: "Open a product", x: "See photos, prices and options, then add it to your cart." } ] },
+    studio: { title: "Size it in the 3D Studio", steps: [
+      { sel: "#studioList", t: "Pick a product", x: "Beams, purlins, hollow sections, plates and roofing sheets." },
+      { sel: "#studioViewer .v3d-stage", t: "Turn it around", x: "Drag to rotate, scroll to zoom. The model is to scale." },
+      { sel: "#studioViewer .v3d-panel", t: "Set the sizes", x: "Move the sliders and pick a finish or colour. The weight per metre updates as you go." },
+      { sel: "#stQuote", t: "Order or ask for a quote", x: "Ask for a quote and the form opens with your exact sizes filled in. You only add the quantity." } ] },
     "admin-prices": { title: "Change a price (staff)", steps: [
       { sel: '.adm-nav a[href="#products"]', t: "Products & prices", x: "Every product the website sells is listed here." },
       { sel: "[data-price]", t: "Edit the price", x: "Type the new price and press Enter. The website updates immediately." },

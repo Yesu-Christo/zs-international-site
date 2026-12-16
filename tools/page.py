@@ -47,6 +47,7 @@ def write(path, *, title, desc, version, page, body, scripts=(), three=False, ex
   {GSAP}
   <script src="{base}assets/js/data.js?v={VER}"></script>
   {f'<script src="{base}assets/js/store.js?v={VER}"></script>' if version == "v2" else ""}
+  {f'<script src="{base}assets/js/accounts.js?v={VER}"></script>' if version == "v2" else ""}
   <script src="{base}assets/js/site.js?v={VER}"></script>
   {f'<script src="{base}assets/js/tour.js?v={VER}"></script>' if version == "v2" else ""}
   {s}

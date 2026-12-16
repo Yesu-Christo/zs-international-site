@@ -3,7 +3,7 @@
    the shape of every record here mirrors the planned collections. */
 window.DB = (() => {
   const NS = "zs_v2_";
-  const VERSION = 13;
+  const VERSION = 14;
   const get = (k, d = null) => { try { const v = localStorage.getItem(NS + k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const set = (k, v) => { localStorage.setItem(NS + k, JSON.stringify(v)); dispatchEvent(new CustomEvent("db:change", { detail: k })); return v; };
 

@@ -297,12 +297,23 @@ window.V2 = (() => {
       return t;
     }
     $("#co").addEventListener("change", draw); draw();
+    const me = ZS.acct && ZS.acct.me();
+    if (me) {
+      const f = $("#coForm"), ad = me.addresses.find((x) => x.def) || me.addresses[0];
+      f.name.value = me.name; f.phone.value = me.phone; f.email.value = me.email;
+      if (ad) { f.town.value = ad.town; f.address.value = ad.address; const zi = st.deliveryZones.findIndex((z) => z.zone === ad.zone); if (zi >= 0) { $("#zone").value = zi; draw(); } }
+      if (me.addresses.length > 1) { const pick = document.createElement("div"); pick.className = "field"; pick.innerHTML = `<label>Saved address</label><select class="input" id="adPick">${me.addresses.map((x) => `<option value="${x.id}" ${x === ad ? "selected" : ""}>${esc(x.label)}: ${esc(x.town)}</option>`).join("")}</select>`; $("#zone").closest(".panel").querySelector("h3").after(pick);
+        $("#adPick").onchange = (e) => { const x = me.addresses.find((y) => y.id === e.target.value); f.town.value = x.town; f.address.value = x.address; const zi = st.deliveryZones.findIndex((z) => z.zone === x.zone); if (zi >= 0) $("#zone").value = zi; draw(); }; }
+      const note = document.createElement("div"); note.className = "acct-note"; note.innerHTML = `${I("user")} Signed in as <b>${esc(me.name)}</b>. This order will be saved to your account.`; f.querySelector(".panel").prepend(note);
+    } else {
+      const note = document.createElement("div"); note.className = "acct-note"; note.innerHTML = `Have an account? <a href="account.html?next=checkout.html">Sign in</a> to fill this in and keep your receipt. Or check out as a guest.`; $("#coForm .panel").prepend(note);
+    }
 
     $("#coForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const d = Object.fromEntries(new FormData(e.target));
       const z = st.deliveryZones[+d.zone], t = draw(), m = method();
-      const base = { customerName: d.name, phone: d.phone, email: d.email, town: d.town, address: d.address, notes: d.notes, zone: z.zone,
+      const base = { accountId: me ? me.id : undefined, customerName: d.name, phone: d.phone, email: d.email, town: d.town, address: d.address, notes: d.notes, zone: z.zone,
         items: lines.map((l) => ({ pid: l.pid, name: l.p.name, label: l.label, opt: l.opt, qty: l.qty, price: l.price, unit: l.p.unit })),
         subtotal: t.sub, fee: t.fee, delivery: t.delivery, total: t.total };
       if (m === "paystack") {
@@ -412,15 +423,74 @@ window.V2 = (() => {
 
   // ---------------------------------------------------------------- account (phone lookup)
   function account() {
-    $("#aForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const ph = $("#aphone").value.replace(/\D/g, "").slice(-9);
-      const list = DB.get("orders", []).filter((o) => o.phone.replace(/\D/g, "").endsWith(ph)).reverse();
-      $("#aResult").innerHTML = list.length ? `<div class="panel"><h3>${list.length} order${list.length > 1 ? "s" : ""} for ${esc($("#aphone").value)}</h3><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>Order</th><th>Date</th><th>Status</th><th class="r">Total</th><th></th></tr></thead><tbody>${list.map((o) => `<tr><td><b>${o.id}</b></td><td>${new Date(o.date).toLocaleDateString("en-GB")}</td><td><span class="badge ${o.status === "Delivered" ? "green" : o.status === "Cancelled" ? "red" : "yellow"}">${o.status}</span></td><td class="r">${M(o.total)}</td><td class="r"><a class="link-arrow" href="track.html?id=${o.id}&phone=${o.phone}">Track</a> · <a class="link-arrow" href="invoice.html?id=${o.id}">Invoice</a></td></tr>`).join("")}</tbody></table></div></div>`
-        : `<div class="panel tc"><h3>No orders yet for this number</h3><a class="btn" href="shop.html">Start shopping</a></div>`;
-    });
-    const demo = DB.get("orders", []).slice(-3)[0];
-    if (demo) $("#ahint").textContent = `Demo: try ${demo.phone}`;
+    const A = ZS.acct, root = $("#acct");
+    const fmtD = (d) => new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    const badge = (st) => `<span class="badge ${st === "Delivered" ? "green" : st === "New" ? "yellow" : st === "Cancelled" ? "grey" : ""}">${st}</span>`;
+    function guest(tab = "in", err = "") {
+      root.innerHTML = `<div class="acct-auth">
+        <div class="panel acct-card"><div class="tabs" id="aTabs"><button data-t="in" class="${tab === "in" ? "on" : ""}">Sign in</button><button data-t="up" class="${tab === "up" ? "on" : ""}">Create account</button></div>
+          ${err ? `<div class="acct-err">${esc(err)}</div>` : ""}
+          ${tab === "in" ? `<form class="form" id="aIn"><div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div><div class="field"><label>Password</label><input name="password" type="password" required autocomplete="current-password"></div><button class="btn btn-red btn-block">Sign in</button></form>
+            <button class="btn btn-ghost btn-block mt-1" id="aDemo">${I("user")} Use the demo account</button>`
+          : `<form class="form" id="aUp"><div class="form-row"><div class="field"><label>Full name</label><input name="name" required autocomplete="name"></div><div class="field"><label>Phone / WhatsApp</label><input name="phone" type="tel" required placeholder="024 000 0000" autocomplete="tel"></div></div>
+            <div class="field"><label>Email</label><input name="email" type="email" required autocomplete="email"></div><div class="field"><label>Password</label><input name="password" type="password" required minlength="6" autocomplete="new-password"><small class="hint">At least 6 characters.</small></div>
+            <label class="check"><input type="checkbox" name="newsletter" checked> Send me new stock, price updates and offers by email</label>
+            <button class="btn btn-red btn-block">Create my account</button></form>`}</div>
+        <div class="acct-why"><h3>Why create an account?</h3><ul class="ticks"><li>Every order, receipt and invoice in one place, ready to print</li><li>Saved delivery addresses, so checkout takes seconds</li><li>Order updates and receipts by email</li><li>Reorder the same materials for your next job in one click</li></ul>
+          <div class="panel acct-look"><b>No account?</b><small>Find orders with the phone number you used.</small><form id="aLook" class="flex gap"><input class="input" id="aphone" type="tel" required placeholder="024 000 0000"><button class="btn btn-dark">Find</button></form><div id="aResult"></div></div></div></div>`;
+      $("#aTabs").onclick = (e) => { const b = e.target.closest("button"); if (b) guest(b.dataset.t); };
+      $("#aIn")?.addEventListener("submit", async (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); try { await A.signIn(d.email, d.password); done("Signed in"); } catch (x) { guest("in", x.message); } });
+      $("#aUp")?.addEventListener("submit", async (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); try { await A.signUp(d); done("Account created. Welcome!"); } catch (x) { guest("up", x.message); } });
+      $("#aDemo")?.addEventListener("click", async () => { await A.demo(); done("Signed in to the demo account"); });
+      $("#aLook").addEventListener("submit", (e) => {
+        e.preventDefault(); const ph = $("#aphone").value.replace(/\D/g, "").slice(-9);
+        const list = DB.get("orders", []).filter((o) => o.phone.replace(/\D/g, "").endsWith(ph)).reverse();
+        $("#aResult").innerHTML = list.length ? `<div class="acct-mini">${list.slice(0, 6).map((o) => `<a href="invoice.html?id=${o.id}"><b>${o.id}</b><span>${fmtD(o.date)}</span>${badge(o.status)}<span>${M(o.total)}</span></a>`).join("")}</div>` : `<p class="muted mb-0">No orders for that number.</p>`;
+      });
+    }
+    function done(msg) { ZS.toast(msg); const t = $("#tbAcct"); if (t && A.me()) t.lastChild.textContent = "Hi, " + A.me().name.split(" ")[0]; const go = qs.get("next"); if (go && /^[a-z]+\.html/.test(go)) location.href = go; else member(); }
+    function member(tab = "orders") {
+      const m = A.me(); if (!m) return guest();
+      const os = A.orders(m), paid = os.filter((o) => o.paid >= o.total), spent = os.reduce((a, o) => a + o.total, 0), owed = os.reduce((a, o) => a + Math.max(0, o.total - o.paid), 0);
+      const T = { orders: "Orders", receipts: "Receipts & invoices", addresses: "Addresses", emails: "Emails & preferences" };
+      root.innerHTML = `<div class="acct-head"><div class="acct-av">${esc(m.name[0])}</div><div><h2 class="mb-0">${esc(m.name)}</h2><small class="muted">${esc(m.email)} · ${esc(m.phone)} · Customer since ${fmtD(m.created)}</small></div><button class="btn btn-ghost btn-sm" id="aOut">Sign out</button></div>
+        <div class="acct-kpis"><div><small>Orders</small><b>${os.length}</b></div><div><small>Total spent</small><b>${M(spent)}</b></div><div><small>Balance owed</small><b class="${owed ? "down" : ""}">${M(owed)}</b></div><div><small>Saved addresses</small><b>${m.addresses.length}</b></div></div>
+        <div class="tabs" id="mTabs">${Object.entries(T).map(([k, v]) => `<button data-t="${k}" class="${k === tab ? "on" : ""}">${v}</button>`).join("")}</div>
+        <div id="mBody" class="mt-2"></div>`;
+      const body = $("#mBody");
+      if (tab === "orders") body.innerHTML = os.length ? `<div class="acct-orders">${os.map((o) => `<div class="panel acct-order"><div class="acct-o-top"><div><b>${o.id}</b><small>${fmtD(o.date)} · ${esc(o.channel || "")}</small></div>${badge(o.status)}<b class="acct-o-total">${M(o.total)}</b></div>
+          <div class="acct-o-items">${o.items.slice(0, 3).map((i) => `<span>${esc(i.name)} × ${i.qty}</span>`).join("")}${o.items.length > 3 ? `<span>+${o.items.length - 3} more</span>` : ""}</div>
+          <div class="flex gap wrap"><a class="btn btn-sm" href="track.html?id=${o.id}&phone=${encodeURIComponent(o.phone)}">${I("truck")} Track</a><a class="btn btn-ghost btn-sm" href="invoice.html?id=${o.id}">${o.paid >= o.total ? "Receipt" : "Invoice"}</a><button class="btn btn-ghost btn-sm" data-re="${o.id}">Buy again</button></div></div>`).join("")}</div>`
+        : `<div class="panel tc"><h3>No orders yet</h3><p class="muted">Orders you place while signed in appear here.</p><a class="btn" href="shop.html">Start shopping</a></div>`;
+      if (tab === "receipts") body.innerHTML = `<div class="panel"><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Document</th><th>Date</th><th>Order</th><th class="r">Amount</th><th></th></tr></thead><tbody>${os.map((o) => { const p = o.paid >= o.total; return `<tr><td><b>${p ? "Receipt RCT" : "Invoice INV"}-${o.id.split("-")[1]}</b></td><td>${fmtD(o.date)}</td><td>${o.id}</td><td class="r">${M(o.total)}</td><td class="r"><a class="btn btn-ghost btn-xs" href="invoice.html?id=${o.id}" target="_blank">View / print</a></td></tr>`; }).join("") || `<tr><td colspan="5" class="muted tc">No documents yet.</td></tr>`}</tbody></table></div><small class="muted">${paid.length} receipts, ${os.length - paid.length} open invoices. Each one opens ready to print or save as PDF.</small></div>`;
+      if (tab === "addresses") {
+        const zones = S().deliveryZones;
+        body.innerHTML = `<div class="acct-addr">${m.addresses.map((a) => `<div class="panel"><div class="flex between center"><b>${esc(a.label)}</b>${a.def ? `<span class="badge green">Default</span>` : `<button class="link-btn" data-def="${a.id}">Make default</button>`}</div><p class="mb-0">${esc(a.address)}<br><span class="muted">${esc(a.town)} · ${esc(a.zone)}</span></p><button class="link-btn danger" data-del="${a.id}">Remove</button></div>`).join("")}
+          <form class="panel form" id="adF"><b>Add an address</b><div class="form-row"><div class="field"><label>Label</label><input name="label" required placeholder="Site, Home, Office"></div><div class="field"><label>Delivery zone</label><select name="zone">${zones.map((z) => `<option>${z.zone}</option>`).join("")}</select></div></div>
+            <div class="field"><label>Town / area</label><input name="town" required placeholder="e.g. Ejisu, Bantama"></div><div class="field"><label>Address or landmark</label><input name="address" required placeholder="GhanaPost GPS or nearest landmark"></div><button class="btn btn-sm">Save address</button></form></div>`;
+        $("#adF").onsubmit = (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const ad = [...m.addresses, { id: "AD" + Date.now(), ...d, def: !m.addresses.length }]; A.update({ addresses: ad }); ZS.toast("Address saved"); member("addresses"); };
+      }
+      if (tab === "emails") {
+        const inbox = A.inbox(m);
+        body.innerHTML = `<div class="acct-mail"><form class="panel form" id="prF"><b>Email preferences</b>
+            <label class="check"><input type="checkbox" name="orderEmails" ${m.orderEmails ? "checked" : ""}> Order confirmations, receipts and delivery updates</label>
+            <label class="check"><input type="checkbox" name="newsletter" ${m.newsletter ? "checked" : ""}> New stock, price updates and offers</label>
+            <div class="field"><label>Name</label><input name="name" value="${esc(m.name)}"></div><div class="field"><label>Phone</label><input name="phone" value="${esc(m.phone)}"></div><button class="btn btn-sm">Save</button></form>
+          <div class="panel"><b>Emails from ZS International</b><small class="muted" style="display:block;margin:.2rem 0 .8rem">Sent to ${esc(m.email)}</small>${inbox.length ? `<div class="acct-inbox">${inbox.slice(0, 12).map((x, k) => `<details${k ? "" : " open"}><summary><b>${esc(x.subject)}</b><small>${fmtD(x.at)}</small></summary><div class="acct-mailbody">${x.html}</div></details>`).join("")}</div>` : `<p class="muted mb-0">No emails yet. Place an order or turn on offers to receive them.</p>`}</div></div>`;
+        $("#prF").onsubmit = (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); A.update({ name: d.name, phone: d.phone, orderEmails: !!d.orderEmails, newsletter: !!d.newsletter });
+          if (d.newsletter) DB.subscribe(m.email, "account"); else DB.set("subscribers", DB.get("subscribers", []).filter((x) => x.email !== m.email));
+          ZS.toast("Preferences saved"); member("emails"); };
+      }
+      $("#mTabs").onclick = (e) => { const b = e.target.closest("button"); if (b) member(b.dataset.t); };
+      $("#aOut").onclick = () => { A.signOut(); ZS.toast("Signed out"); const t = $("#tbAcct"); if (t) t.lastChild.textContent = "Sign in / My orders"; guest(); };
+      body.onclick = (e) => {
+        const re = e.target.closest("[data-re]"), def = e.target.closest("[data-def]"), del = e.target.closest("[data-del]");
+        if (re) { const o = os.find((x) => x.id === re.dataset.re); o.items.forEach((i) => { if (ZS.byId(i.pid)) DB.addToCart(i.pid, i.opt || {}, i.qty); }); ZS.toast("Items added to your cart"); setTimeout(() => (location.href = "cart.html"), 600); }
+        if (def) { A.update({ addresses: m.addresses.map((a) => ({ ...a, def: a.id === def.dataset.def })) }); member("addresses"); }
+        if (del) { A.update({ addresses: m.addresses.filter((a) => a.id !== del.dataset.del) }); member("addresses"); }
+      };
+    }
+    A.me() ? member(qs.get("tab") || "orders") : guest(qs.get("tab") === "up" ? "up" : "in");
   }
 
   // ---------------------------------------------------------------- quote builder

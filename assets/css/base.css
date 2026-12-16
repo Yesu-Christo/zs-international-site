@@ -828,3 +828,26 @@ html, body { overflow-x: clip; }
 @media print { .inv2 { font-size: 10.5pt; } .inv-boxes, .inv-foot { break-inside: avoid; } }
 .inv2 .buy-box small { text-transform: none; letter-spacing: 0; font-size: .85rem; line-height: 1.6; display: block; margin-top: .3rem; }
 .q-spec-in { resize: vertical; min-height: 0; line-height: 1.45; font: inherit; }
+
+/* customer accounts */
+.acct-auth { display: grid; grid-template-columns: minmax(0, 440px) 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: start; }
+.acct-card { display: grid; gap: 1.2rem; }
+.acct-card .tabs { width: 100%; } .acct-card .tabs button { flex: 1; }
+.acct-err { background: #fdecec; color: #9b1c1c; border-radius: 10px; padding: .7rem .9rem; font-size: .9rem; }
+.acct-why h3 { margin-top: 0; }
+.acct-look { display: grid; gap: .5rem; margin-top: 1.5rem; } .acct-look small { color: var(--steel-500); } .acct-look form input { flex: 1; }
+.acct-mini { display: grid; } .acct-mini a { display: grid; grid-template-columns: auto 1fr auto auto; gap: .8rem; align-items: center; padding: .6rem 0; border-bottom: 1px solid var(--line); font-size: .9rem; color: inherit; }
+.acct-head { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.4rem; } .acct-head > div:nth-child(2) { flex: 1; min-width: 0; }
+.acct-av { width: 56px; height: 56px; border-radius: 50%; background: var(--navy-900); color: #fff; display: grid; place-items: center; font: 700 1.4rem var(--font-display); }
+.acct-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.6rem; }
+.acct-kpis > div { border: 1px solid var(--line); border-radius: 14px; padding: .9rem 1.1rem; background: #fff; } .acct-kpis small { display: block; color: var(--steel-500); font-size: .8rem; } .acct-kpis b { font-size: 1.25rem; color: var(--navy-900); white-space: nowrap; }
+.acct-orders { display: grid; gap: 1rem; }
+.acct-order { display: grid; gap: .8rem; } .acct-o-top { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; } .acct-o-top > div { flex: 1; } .acct-o-top small { display: block; color: var(--steel-500); } .acct-o-total { white-space: nowrap; }
+.acct-o-items { display: flex; gap: .4rem; flex-wrap: wrap; } .acct-o-items span { background: var(--steel-50); border-radius: 999px; padding: .25rem .7rem; font-size: .82rem; color: var(--steel-700); }
+.acct-addr { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; align-items: start; } .acct-addr .panel { display: grid; gap: .6rem; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--blue-700); font: inherit; font-size: .85rem; cursor: pointer; justify-self: start; } .link-btn.danger { color: var(--red-600); }
+.acct-mail { display: grid; grid-template-columns: minmax(0, 360px) 1fr; gap: 1rem; align-items: start; } .acct-mail form { display: grid; gap: .9rem; }
+.acct-inbox details { border-top: 1px solid var(--line); padding: .7rem 0; } .acct-inbox summary { cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; } .acct-inbox summary small { color: var(--steel-500); white-space: nowrap; }
+.acct-mailbody { margin-top: .8rem; padding: 1rem; background: var(--steel-50); border-radius: 12px; overflow-x: auto; font-size: .9rem; }
+.acct-note { background: var(--blue-50); border-radius: 10px; padding: .7rem .9rem; font-size: .88rem; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; } .acct-note svg { width: 16px; height: 16px; }
+@media (max-width: 860px) { .acct-auth, .acct-mail { grid-template-columns: 1fr; } .acct-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

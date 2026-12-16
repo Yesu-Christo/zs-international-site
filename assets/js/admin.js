@@ -17,11 +17,11 @@
   // ---------------------------------------------------------------- auth + roles
   const ROLES = {
     "System Administrator": "*",
-    Management: ["dashboard", "analytics", "orders", "quotes", "customers", "products", "inventory", "jobs", "suppliers", "finance", "newsletter", "content", "messages", "organogram", "activity"],
-    Sales: ["dashboard", "orders", "pos", "quotes", "customers", "products", "messages"],
-    "Inventory/Store": ["dashboard", "inventory", "products", "jobs", "suppliers"],
-    Procurement: ["dashboard", "suppliers", "inventory", "products"],
-    Finance: ["dashboard", "analytics", "orders", "finance", "customers", "quotes"],
+    Management: ["help", "dashboard", "analytics", "orders", "quotes", "customers", "products", "inventory", "jobs", "suppliers", "finance", "newsletter", "content", "messages", "organogram", "activity"],
+    Sales: ["help", "dashboard", "orders", "pos", "quotes", "customers", "products", "messages"],
+    "Inventory/Store": ["help", "dashboard", "inventory", "products", "jobs", "suppliers"],
+    Procurement: ["help", "dashboard", "suppliers", "inventory", "products"],
+    Finance: ["help", "dashboard", "analytics", "orders", "finance", "customers", "quotes"],
   };
   const me = () => JSON.parse(sessionStorage.getItem("zs_admin") || "null");
   const can = (r) => { const u = me(); if (!u) return false; const p = ROLES[u.role]; return p === "*" || p.includes(r); };
@@ -32,7 +32,7 @@
     ["Operations", [["products", "Products & prices", "beam"], ["inventory", "Inventory", "building"], ["jobs", "Processing jobs", "cog"], ["suppliers", "Suppliers & POs", "truck"]]],
     ["Finance", [["finance", "Finance", "shield"]]],
     ["Marketing", [["newsletter", "Newsletter & email", "mail"], ["content", "Website & socials", "spark"], ["messages", "Messages", "phone"]]],
-    ["Company", [["organogram", "Organogram", "user"], ["users", "Users & roles", "shield"], ["activity", "Activity log", "clock"], ["settings", "Settings", "cog"]]],
+    ["Company", [["organogram", "Organogram", "user"], ["users", "Users & roles", "shield"], ["activity", "Activity log", "clock"], ["settings", "Settings", "cog"], ["help", "Staff guides", "spark"]]],
   ];
 
   function login() {
@@ -467,6 +467,14 @@
 
   VIEWS.activity = { t: "Activity log", f(v) {
     v.innerHTML = `<div class="crd"><div class="crd-h"><h3>Audit trail</h3><small>Every change is recorded with who and when</small></div><table class="tbl"><tbody>${DB.get("activity", []).map((a) => `<tr><td style="width:170px"><small>${fmtD(a.at, 1)}</small></td><td><b>${esc(a.who)}</b></td><td>${esc(a.what)}</td></tr>`).join("")}</tbody></table></div>`;
+  } };
+
+  VIEWS.help = { t: "Staff guides", f(v) {
+    const G = [["admin-prices", "products", "Change prices and photos", "Update prices, stock and product photos. The website updates instantly.", ["Open Products & prices", "Type a new price, press Enter", "Open a product to upload a photo"]],
+      ["admin-orders", "orders", "Process an order", "Record payment and move orders from New to Delivered.", ["Open Orders", "Open an order", "Record payment or update status"]],
+      ["admin-reports", "analytics", "Export sales reports", "Download most-sold products and revenue as PDF, PowerPoint or Excel.", ["Open Sales analytics", "Pick the period", "Export PDF or PowerPoint"]]].filter((g) => can(g[1]));
+    v.innerHTML = `<div class="crd"><div class="crd-h"><h3>Staff guides</h3><small>Only staff signed in to the business system can see these</small></div><div class="help-grid">${G.map(([t, view, title, desc, steps]) => `<div class="help-card"><b>${title}</b><p class="muted">${desc}</p><ol>${steps.map((x) => `<li>${x}</li>`).join("")}</ol><button class="btn btn-sm" data-tour="${t}" data-view="${view}">${I("spark")} Start interactive guide</button></div>`).join("") || `<p class="muted">No guides for your role yet.</p>`}</div></div>`;
+    v.onclick = (e) => { const b = e.target.closest("[data-tour]"); if (!b) return; location.hash = b.dataset.view; setTimeout(() => ZS.runTour(b.dataset.tour), 600); };
   } };
 
   VIEWS.settings = { t: "Settings", f(v) {
