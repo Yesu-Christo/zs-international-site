@@ -29,7 +29,7 @@ window.V2 = (() => {
 
   const card = (p, i = 0) => `
     <article class="card p-card" data-reveal data-delay="${(i % 4) * 0.05}">
-      <a href="product.html?id=${p.id}" class="card-media" style="display:block">${p.badge ? `<span class="badge">${p.badge}</span>` : ""}<img loading="lazy" src="${img(p.image)}" alt="${esc(p.name)}">${p.photo ? `<img class="card-photo" loading="lazy" src="${img(p.photo)}" alt="${esc(p.name)}, real photo"><span class="photo-chip">Real photo</span>` : ""}</a>
+      <a href="product.html?id=${p.id}" class="card-media" style="display:block">${p.badge ? `<span class="badge">${p.badge}</span>` : ""}<img loading="lazy" src="${img(p.image)}" alt="${esc(p.name)}">${p.photo ? `<img class="card-photo" loading="lazy" src="${img(p.photo)}" alt="${esc(p.name)}, real photo">` : ""}</a>
       <div class="card-body">
         <div class="p-meta"><span>${ZS.catById(p.category).name}</span>${swatches(p)}</div>
         <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
