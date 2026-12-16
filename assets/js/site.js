@@ -52,7 +52,7 @@
 
   // ---------------------------------------------------------------- nav config
   const NAV = VER === "v2"
-    ? [["index.html", "Home", "home"], ["shop.html", "Shop", "shop"], ["services.html", "Services", "services"], ["projects.html", "Projects", "projects"], ["calculator.html", "Calculators", "calculator"], ["about.html", "About", "about"], ["contact.html", "Contact", "contact"]]
+    ? [["index.html", "Home", "home"], ["shop.html", "Shop", "shop"], ["services.html", "Services", "services"], ["projects.html", "Projects", "projects"], ["studio.html", "3D Studio", "studio"], ["calculator.html", "Calculators", "calculator"], ["about.html", "About", "about"], ["contact.html", "Contact", "contact"]]
     : [["index.html", "Home", "home"], ["products.html", "Products", "products"], ["services.html", "Services", "services"], ["about.html", "About", "about"], ["contact.html", "Contact", "contact"]];
 
   const brand = (light) => `<a class="brand" href="index.html" aria-label="${C.name} home"><img src="${BASE}assets/img/logo/zs-mark.svg" alt="" width="52" height="43"><span class="brand-text"><b>ZS INTERNATIONAL</b><span>Limited · Kumasi</span></span></a>`;

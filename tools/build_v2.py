@@ -12,11 +12,23 @@ def run(fn):
     return JS + [f"<script>V2.{fn}();</script>"]
 
 
+# ------------------------------------------------------------ 3D studio
+write("v2/studio.html", title="3D Studio" + T, version=V, page="studio", three=True,
+      desc="Turn ZS International beams, purlins, hollow sections and roofing sheets around in 3D, set sizes and see weights before you order.",
+      body='''
+    <section class="page-hero"><div class="container"><span class="eyebrow">3D Studio</span><h1>See it in 3D, sized to your job.</h1>
+      <p class="lead">Pick a product, drag to turn it, and set its sizes. When it looks right, order it or ask for a quote.</p></div></section>
+    <section class="section-sm"><div class="container studio">
+      <aside class="studio-list" id="studioList" aria-label="Products"></aside>
+      <div class="studio-main"><div id="studioViewer"></div>
+        <div class="studio-foot" id="studioFoot"></div></div>
+    </div></section>''', scripts=run("studio"))
+
 # ------------------------------------------------------------ home
 write("v2/index.html", title="ZS International Limited | Roofing sheets, steel, paints & machinery in Kumasi", version=V, page="home", three=True,
       desc="Buy roofing sheets, H-beams, purlins, 3TREES paints and more online from ZS International, Ejisu – Kumasi. Pay with Paystack or MoMo, track your delivery.",
       body='''
-    <section class="hero hero-3d"><div class="hero-media hero-slides dim" data-slides data-interval="6500" aria-hidden="true">
+    <section class="hero"><div class="hero-media hero-slides dim" data-slides data-interval="6500" aria-hidden="true">
         <figure class="on"><img src="../assets/img/photos/steel-erection.webp" alt=""><figcaption>Steel structures, designed and built</figcaption></figure>
         <figure><img src="../assets/img/photos/warehouse-roofs.webp" alt="" loading="lazy"><figcaption>Roofing for homes, estates and warehouses</figcaption></figure>
         <figure><img src="../assets/img/photos/beam-welder.webp" alt="" loading="lazy"><figcaption>Cutting, welding and fabrication</figcaption></figure>
@@ -29,15 +41,10 @@ write("v2/index.html", title="ZS International Limited | Roofing sheets, steel, 
         <div>
           <span class="eyebrow" style="color:#9db6ff">Akwaaba · 欢迎 · Ejisu – Kumasi</span>
           <h1>Steel, roofing and paint, <em>ordered online.</em></h1>
-          <p class="lead">Configure roofing sheets to your exact lengths, size beams in 3D, pay with Paystack or Mobile Money and track your delivery to site.</p>
+          <p class="lead">Roofing sheets cut to your exact lengths, structural steel and 3TREES paints. Pay with Paystack or Mobile Money and track your delivery to site.</p>
           <div class="hero-cta"><a class="btn btn-red" href="shop.html">Shop materials <span data-icon="arrow"></span></a><a class="btn btn-ghost light" href="calculator.html">Roofing calculator</a></div>
           <div class="hero-foot"><div class="hero-dots" data-dots></div><span class="hero-caption" data-caption></span></div>
-          <div class="hero-tags"><span>Cut-to-length sheets</span><span>Paystack & MoMo</span><span>Order tracking</span><span>Delivery across Ghana</span></div>
-        </div>
-        <div class="stage-card">
-          <div id="heroViewer"></div>
-          <div class="flex between center wrap" style="gap:.5rem"><div class="stage-switch" id="stageSwitch"><button class="on" data-m="h-beam">H-beam</button><button data-m="z-purlin">Z purlin</button><button data-m="roof-ibr">IBR sheet</button><button data-m="roof-steptile">Step tile</button></div>
-          <a class="link-arrow" id="stageLink" href="product.html?id=h-beam#3d" style="color:#9db6ff;font-size:.85rem;padding-right:6px">Size it yourself <span data-icon="arrow"></span></a></div>
+          
         </div>
       </div></section>
 
@@ -53,6 +60,13 @@ write("v2/index.html", title="ZS International Limited | Roofing sheets, steel, 
     <section class="section bg-soft"><div class="container">
       <div class="section-head"><div><span class="eyebrow">Best sellers</span><h2 class="mb-0">Popular this month</h2></div><a class="link-arrow" href="shop.html">View the shop <span data-icon="arrow"></span></a></div>
       <div class="grid grid-4" id="featured"></div>
+    </div></section>
+
+    <section class="section"><div class="container studio-teaser">
+      <a class="studio-shot" href="studio.html" data-reveal><img loading="lazy" src="../assets/img/products/h-beam.webp" alt="3D H-beam model"><img loading="lazy" src="../assets/img/products/roof-ibr.webp" alt="3D IBR sheet model"></a>
+      <div data-reveal data-delay=".08"><span class="eyebrow">3D Studio</span><h2>Size it in 3D before you order.</h2>
+        <p class="lead">Turn a beam, purlin or roofing sheet around, set the depth, gauge and length, and see the weight per metre change as you go.</p>
+        <a class="btn btn-dark" href="studio.html">Open the 3D Studio <span data-icon="arrow"></span></a></div>
     </div></section>
 
     <section class="section"><div class="container split">

@@ -69,16 +69,26 @@ window.V2 = (() => {
     $("#quotes").innerHTML = ZS.testimonials.map((t) => `<div class="quote-card" data-reveal><div class="stars">★★★★★</div><p>“${t.text}”</p><div class="who"><span class="av">${t.name[0]}</span><div><b>${t.name}</b><small>${t.role}</small></div></div></div>`).join("");
     $("#faq").innerHTML = ZS.faqs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("");
     $("#projects").innerHTML = ZS.projects.slice(0, 3).map((p) => `<a class="proj" href="projects.html" data-reveal><img loading="lazy" src="${img(p.image)}" alt=""><div><span class="badge">${p.type}</span><h3>${p.title}</h3><small>${p.stats}</small></div></a>`).join("");
-    // hero viewer
-    const root = $("#heroViewer"); if (!root) return;
+  }
+
+  // ---------------------------------------------------------------- 3D studio
+  const STUDIO = ["h-beam", "i-beam", "angle-bar", "flat-bar", "steel-plate", "c-purlin", "z-purlin", "square-tube", "rect-tube", "round-pipe", "roof-ibr", "roof-longspan", "roof-corrugated", "roof-selflock", "roof-steptile"];
+  async function studio() {
+    announce();
     const { mountViewer } = await viewer();
-    let v = mountViewer(root, "h-beam", { controls: false });
-    $("#stageSwitch").addEventListener("click", (e) => {
-      const b = e.target.closest("button"); if (!b) return;
-      $$("#stageSwitch button").forEach((x) => x.classList.toggle("on", x === b));
-      root.innerHTML = ""; v = mountViewer(root, b.dataset.m, { controls: false, colour: "brick" });
-      $("#stageLink").href = `product.html?id=${b.dataset.m}#3d`;
-    });
+    const groups = ZS.categories.map((c) => [c, ZS.products.filter((p) => p.category === c.id && p.active !== false && STUDIO.includes(p.id))]).filter(([, ps]) => ps.length);
+    const list = $("#studioList"), root = $("#studioViewer"), foot = $("#studioFoot");
+    let cur = STUDIO.includes(qs.get("m")) ? qs.get("m") : "h-beam";
+    list.innerHTML = groups.map(([c, ps]) => `<div class="studio-grp"><small>${c.name}</small>${ps.map((p) => `<button data-m="${p.id}"><img src="${img(p.image)}" alt=""><span>${esc(p.name)}</span></button>`).join("")}</div>`).join("");
+    const open = (id) => {
+      cur = id; const p = ZS.products.find((x) => x.id === id);
+      $$("button", list).forEach((b) => b.classList.toggle("on", b.dataset.m === id));
+      root.innerHTML = ""; mountViewer(root, id, p.category === "roofing" ? { colour: "brick" } : {});
+      foot.innerHTML = `<div><b>${esc(p.name)}</b><small>${p.price ? `From ${ZS.money(p.price)} ${esc(p.unit || "")}` : "Price on request"}</small></div><div class="flex wrap" style="gap:.6rem"><a class="btn btn-ghost" href="quote.html?p=${p.id}">Ask for a quote</a><a class="btn btn-red" href="product.html?id=${p.id}">Order this ${I("arrow")}</a></div>`;
+      history.replaceState(null, "", `studio.html?m=${id}`);
+    };
+    list.addEventListener("click", (e) => { const b = e.target.closest("button[data-m]"); if (b && b.dataset.m !== cur) open(b.dataset.m); });
+    open(cur);
   }
 
   // ---------------------------------------------------------------- shop
@@ -530,5 +540,5 @@ window.V2 = (() => {
     });
   }
 
-  return { home, shop, product, cart, checkout, order, track, account, quote, calculator, invoice, projects, services, about, contact, announce, card };
+  return { home, studio, shop, product, cart, checkout, order, track, account, quote, calculator, invoice, projects, services, about, contact, announce, card };
 })();
