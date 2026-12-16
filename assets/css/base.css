@@ -741,3 +741,8 @@ html, body { overflow-x: clip; }
 .q-spec .field:has(.q-sw) { grid-column: 1 / -1; }
 .info-list { align-content: start; align-self: start; }
 .cn-seal i.cn { background: #de2910; position: relative; } .cn-seal i.cn::after { content: "★"; position: absolute; left: 3px; top: -1px; font-size: 10px; color: #ffde00; font-style: normal; }
+
+/* real product photos: show the whole product, never crop it */
+.pm-media:has(img[src*="/real/"]), .pd-photo:has(img[src*="/real/"]) { display: grid; place-items: center; }
+.pm-media img[src*="/real/"], .pd-photo img[src*="/real/"] { object-fit: contain; padding: clamp(1rem, 4%, 2.4rem); }
+.line img[src*="/real/"] { object-fit: contain; }

@@ -172,3 +172,27 @@
   document.documentElement.classList.add("js-anim");
   addEventListener("load", ZS.animate);
 })();
+
+/* Match the panel behind a real product photo to the photo's own backdrop,
+   so a contained (uncropped) image blends in instead of showing bars. */
+(function () {
+  function tint(img) {
+    if (!img.src.includes("/real/") || img.dataset.tinted) return;
+    const go = () => {
+      try {
+        const c = document.createElement("canvas"); c.width = c.height = 1;
+        const x = c.getContext("2d"); x.drawImage(img, 2, 2, 6, 6, 0, 0, 1, 1);
+        const d = x.getImageData(0, 0, 1, 1).data;
+        img.style.backgroundColor = `rgb(${d[0]},${d[1]},${d[2]})`;
+        if (img.parentElement) img.parentElement.style.backgroundColor = img.style.backgroundColor;
+        img.dataset.tinted = 1;
+      } catch (e) {}
+    };
+    img.complete && img.naturalWidth ? go() : img.addEventListener("load", go, { once: true });
+  }
+  const scan = (root) => root.querySelectorAll && root.querySelectorAll('img[src*="/real/"]').forEach(tint);
+  document.addEventListener("DOMContentLoaded", () => {
+    scan(document);
+    new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n.tagName === "IMG") tint(n); else scan(n); }))).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
+  });
+})();
