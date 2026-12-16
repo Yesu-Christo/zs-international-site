@@ -8,7 +8,7 @@ window.V1 = (() => {
 
   const productCard = (p, i = 0) => `
     <article class="card p-card" data-reveal data-delay="${(i % 4) * 0.05}">
-      <div class="card-media">${p.badge ? `<span class="badge">${p.badge}</span>` : ""}<img loading="lazy" src="${img(p.image)}" alt="${p.name}"></div>
+      <div class="card-media">${p.badge ? `<span class="badge">${p.badge}</span>` : ""}<img loading="lazy" src="${img(p.image)}" alt="${p.name}">${p.photo ? `<img class="card-photo" loading="lazy" src="${img(p.photo)}" alt="${p.name}, real photo"><span class="photo-chip">Real photo</span>` : ""}</div>
       <div class="card-body">
         <div class="p-meta"><span>${ZS.catById(p.category).name}</span>${swatches(p)}</div>
         <h3>${p.name}</h3>
