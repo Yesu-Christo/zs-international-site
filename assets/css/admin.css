@@ -123,3 +123,22 @@ body.admin { background: #f3f5f9; min-height: 100vh; }
   .adm-body .flex.between { flex-wrap: wrap; }
 }
 @media (max-width: 600px) { .adm-body .tabs { max-width: 100%; overflow-x: auto; } .adm-body .tabs button { padding: .5rem .8rem; } }
+
+/* design pass: tables never overflow their card; money never wraps */
+.adm .crd:has(> .tbl) { overflow-x: auto; }
+.adm .tbl td.r, .adm .tbl th.r, .adm .tbl th { white-space: nowrap; }
+.adm .tbl.pl td, .adm .tbl.pl th { padding: .8rem .9rem; }
+.adm .tbl.pl td:first-child { white-space: nowrap; }
+.adm .tbl.pl tbody tr:first-child td { background: var(--steel-50); }
+.adm .crd-h { gap: 1rem; flex-wrap: wrap; }
+.adm .crd-h small { color: var(--steel-500); }
+.recv { list-style: none; margin: 0; padding: 0; display: grid; }
+.recv li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .85rem 0; border-bottom: 1px solid var(--line); }
+.recv li:last-child { border-bottom: 0; }
+.recv li div { display: grid; gap: .15rem; min-width: 0; }
+.recv li small { color: var(--steel-500); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recv li > b { white-space: nowrap; }
+.adm .chart-box { min-height: 300px; }
+.pos-row { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(110px, 1fr)) auto; align-items: end; }
+.adm .ticks li > span { display: block; }
+.org > ul { width: max-content; margin: 0 auto; }

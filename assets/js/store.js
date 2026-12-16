@@ -3,7 +3,7 @@
    the shape of every record here mirrors the planned collections. */
 window.DB = (() => {
   const NS = "zs_v2_";
-  const VERSION = 9;
+  const VERSION = 11;
   const get = (k, d = null) => { try { const v = localStorage.getItem(NS + k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const set = (k, v) => { localStorage.setItem(NS + k, JSON.stringify(v)); dispatchEvent(new CustomEvent("db:change", { detail: k })); return v; };
 
@@ -112,7 +112,7 @@ window.DB = (() => {
     const expenses = [];
     for (let m = 0; m < 7; m++) {
       [["Salaries & wages", 68000], ["Electricity (ECG)", 14500], ["Fuel & haulage", 21000], ["Machine maintenance", 7800], ["Rent & levies", 9000], ["Marketing", 3500]].forEach(([cat, amt]) => {
-        const d = new Date(); d.setMonth(d.getMonth() - m, 25); expenses.push({ id: "EX-" + expenses.length, date: iso(d), category: cat, amount: Math.round(amt * (0.85 + rnd() * 0.3)), note: "" });
+        const d = new Date(), today = d.getDate(), share = m === 0 ? Math.min(1, today / 30) : 1; if (m) d.setMonth(d.getMonth() - m, 25); expenses.push({ id: "EX-" + expenses.length, date: iso(d), category: cat, amount: Math.round(amt * share * (0.85 + rnd() * 0.3)), note: "" });
       });
     }
     const subscribers = Array.from({ length: 128 }, (_, i) => ({ email: `${pick(FIRST).toLowerCase()}.${pick(LAST).toLowerCase()}${between(1, 99)}@example.com`, date: iso(daysAgo(between(0, 180))), source: pick(["footer", "home", "checkout", "calculator"]) }));
@@ -157,8 +157,19 @@ window.DB = (() => {
       { at: iso(daysAgo(0, 8)), who: "Stores", what: "Received PO-2042 (H-beams, I-beams) into Main yard" },
       { at: iso(daysAgo(1, 16)), who: "Admin", what: "Updated price: IBR Roofing Sheet → GH₵ 68.00 / m" },
       { at: iso(daysAgo(1, 11)), who: "Accounts", what: "Recorded payment GH₵ 12,400 for ZS-" + (on - 4) },
+      { at: iso(daysAgo(1, 9)), who: "Production", what: "Moved JOB-781 (IBR 0.40 mm brick red) to In production" },
+      { at: iso(daysAgo(2, 15)), who: "Sales desk", what: "Marked ZS-" + (on - 6) + " as Out for delivery (Kumasi Metro)" },
+      { at: iso(daysAgo(2, 10)), who: "Procurement", what: "Raised PO-2044 to Western Galvanising Co." },
+      { at: iso(daysAgo(3, 14)), who: "Admin", what: "Updated delivery fee: Ejisu & environs → GH₵ 150" },
+      { at: iso(daysAgo(3, 8)), who: "Stores", what: "Stock count: Self-Lock Roofing Sheet below reorder level" },
+      { at: iso(daysAgo(4, 12)), who: "Management", what: "Approved quotation QT-3311 for Royal Estates GH" },
     ];
-    return { products, customers, orders, movements, suppliers, purchaseOrders, quotations, jobs, expenses, subscribers, campaigns, staff, users, settings, activity };
+    const messages = [
+      { id: "M3", date: iso(daysAgo(0, 10)), name: "Kofi Boateng", phone: "0244 318 902", source: "Website contact form", message: "Do you deliver to Konongo? I need 60 sheets of long-span 0.45 mm charcoal, 4.2 m each.", status: "New" },
+      { id: "M2", date: iso(daysAgo(1, 13)), name: "Abena Owusu", phone: "0209 774 215", source: "WhatsApp", message: "Please what is the price of the 3TREES ForestCoat 20 kg? I want 4 buckets in white.", status: "New" },
+      { id: "M1", date: iso(daysAgo(3, 9)), name: "Pastor Isaac Mensah", phone: "0551 602 448", source: "Phone call", message: "Church hall roof, about 18 m × 30 m. Can your team come and measure before we order?", status: "Read" },
+    ];
+    return { products, customers, orders, movements, suppliers, purchaseOrders, quotations, jobs, expenses, subscribers, campaigns, staff, users, settings, activity, messages };
   }
 
   function init(force) {
