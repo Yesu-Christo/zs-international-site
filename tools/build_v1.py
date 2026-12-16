@@ -19,7 +19,7 @@ write("v1/products.html", title="Products | ZS International Limited", version=V
 
 # ------------------------------------------------------------ services
 write("v1/services.html", title="Services | ZS International Limited", version=V, page="services",
-      desc="Roofing sheet roll-forming, steel processing, steel structure building, machinery hire, paints and delivery across Ghana.",
+      desc="Roofing sheet roll-forming, steel processing, steel structure building, machinery sales, paints and delivery across Ghana.",
       body=page_hero("What we do", "Services from yard to roof", "Processing, fabrication, construction and logistics that save you time and protect your budget.", [("Home", "index.html"), ("Services", None)]) + '''
     <section class="section"><div class="container" id="svcList"></div></section>
     <section class="section on-dark"><div class="container">
@@ -71,14 +71,15 @@ write("v1/contact.html", title="Contact & quotations | ZS International Limited"
     <section class="section"><div class="container" style="display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(2rem,5vw,4rem)" id="quote">
       <div class="panel">
         <h2 style="font-size:1.8rem">Request a quotation</h2>
-        <p class="muted">Tell us what you need. Attach measurements in the message or send drawings on WhatsApp.</p>
+        <p class="muted">Pick each product and its specification: colour, gauge, size, number of sheets and length. Send drawings on WhatsApp if you have them.</p>
         <form class="form" id="quoteForm">
           <div class="form-row"><div class="field"><label for="name">Full name</label><input id="name" name="name" required></div>
             <div class="field"><label for="phone">Phone / WhatsApp</label><input id="phone" name="phone" type="tel" required placeholder="024 000 0000"></div></div>
           <div class="form-row"><div class="field"><label for="email">Email (optional)</label><input id="email" name="email" type="email"></div>
             <div class="field"><label for="location">Delivery location</label><input id="location" name="location" placeholder="e.g. Ejisu, Kumasi"></div></div>
-          <div class="form-row"><div class="field"><label for="product">Product or service</label><select id="product" name="product"></select></div>
-            <div class="field"><label for="qty">Quantity / dimensions</label><input id="qty" name="qty" placeholder="e.g. 40 sheets × 4.2 m, 0.40 mm, brick red"></div></div>
+          <div class="field"><label>What do you need?</label>
+            <div class="q-items" id="qItems"></div>
+            <button type="button" class="btn btn-ghost btn-sm" id="qAdd" style="justify-self:start;margin-top:.6rem">+ Add another item</button></div>
           <div class="field"><label for="message">Message</label><textarea id="message" name="message" placeholder="Roof size, colours, deadlines, anything else we should know"></textarea></div>
           <label class="check"><input type="checkbox" required> I agree to be contacted about this enquiry, as described in the <a href="privacy.html" style="text-decoration:underline">privacy policy</a>.</label>
           <div class="flex gap wrap"><button class="btn btn-red">Send enquiry</button><button type="button" class="btn btn-wa" id="waSend">Send on WhatsApp instead</button></div>

@@ -33,7 +33,7 @@ window.V2 = (() => {
       <div class="card-body">
         <div class="p-meta"><span>${ZS.catById(p.category).name}</span>${swatches(p)}</div>
         <h3><a href="product.html?id=${p.id}">${esc(p.name)}</a></h3>
-        <div class="flex between center" style="margin:.7rem 0 1rem">
+        <div class="flex between center p-foot" style="margin:.7rem 0 1rem">
           ${p.quoteOnly ? `<div class="p-price" style="margin:0"><b style="font-size:1.05rem">Price on request</b></div>` : `<div class="p-price" style="margin:0"><span>from</span><b>${M(priceFrom(p))}</b><span>${p.unit}</span></div>`}
         </div>
         <div class="flex between center" style="margin-bottom:1rem">${stockTag(p)}${HAS3D.includes(p.id) ? `<span class="badge grey">${I("cube")} 3D</span>` : ""}</div>
@@ -146,7 +146,7 @@ window.V2 = (() => {
           ${stockTag(p)}
         </div>
         <div id="opts"></div>
-        ${p.quoteOnly ? `<div class="buy-box"><p class="mb-0">This item is priced per project (tonnage, hire period or configuration). Request a quote and our sales team will reply within one working day.</p><div class="buy-row"><a class="btn btn-red" href="quote.html?product=${p.id}">Request a quote</a><a class="btn btn-wa" target="_blank" rel="noopener" href="${ZS.waLink(`Hello ZS International, I'd like a price for ${p.name}.`)}">${ZS.waIcon} WhatsApp</a></div></div>`
+        ${p.quoteOnly ? `<div class="buy-box"><p class="mb-0">This item is priced per project (tonnage or configuration). Request a quote and our sales team will reply within one working day.</p><div class="buy-row"><a class="btn btn-red" href="quote.html?product=${p.id}">Request a quote</a><a class="btn btn-wa" target="_blank" rel="noopener" href="${ZS.waLink(`Hello ZS International, I'd like a price for ${p.name}.`)}">${ZS.waIcon} WhatsApp</a></div></div>`
         : `<div class="buy-box">
             ${isRoof(p) ? `<div class="form-row"><div class="field"><label>Number of sheets</label><input class="input" type="number" min="1" id="sheets" value="${sheets}"></div><div class="field"><label>Length per sheet (m)</label><input class="input" type="number" min="1" max="15" step="0.1" id="len" value="${len}"></div></div><small class="muted" id="metres"></small>`
             : `<div class="flex between center"><b>Quantity</b><div class="qty"><button type="button" data-d="-1">−</button><input id="qty" type="number" min="1" value="1"><button type="button" data-d="1">+</button></div></div>`}

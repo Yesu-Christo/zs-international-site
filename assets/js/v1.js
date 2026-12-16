@@ -109,6 +109,7 @@ window.V1 = (() => {
       wrap.querySelectorAll(".cat-block").forEach((s) => (s.hidden = q && !s.querySelector(".p-card:not([hidden])")));
     });
     if (location.hash) { const b = f.querySelector(`[data-f="${location.hash.slice(1)}"]`); b && b.click(); }
+    const v = new URLSearchParams(location.search).get("view"); if (v && ZS.byId(v)) setTimeout(() => openProduct(v), 300);
   }
 
   function services() {
@@ -122,27 +123,62 @@ window.V1 = (() => {
 
   function contact() {
     $("#hours").innerHTML = C.hours.map(([d, h]) => `<div class="flex between" style="padding:.55rem 0;border-bottom:1px dashed var(--line)"><span>${d}</span><b>${h}</b></div>`).join("");
-    const sel = $("#product");
-    sel.innerHTML = `<option value="">Select a product or service</option>` + ZS.categories.map((c) => `<optgroup label="${c.name}">${ZS.products.filter((p) => p.category === c.id).map((p) => `<option value="${p.id}">${p.name}</option>`).join("")}</optgroup>`).join("") + `<optgroup label="Services">${ZS.services.map((s) => `<option value="svc:${s.id}">${s.name}</option>`).join("")}</optgroup>`;
+    // ---- spec-based quotation items
+    const wrap = $("#qItems");
+    const prodOptions = `<option value="">Choose a product or service</option>` + ZS.categories.map((c) => `<optgroup label="${c.name}">${ZS.products.filter((p) => p.category === c.id).map((p) => `<option value="${p.id}">${p.name}</option>`).join("")}</optgroup>`).join("") + `<optgroup label="Services">${ZS.services.map((s) => `<option value="svc:${s.id}">${s.name}</option>`).join("")}</optgroup>`;
+    const isRoof = (p) => p && p.category === "roofing";
+    const specFields = (p) => {
+      if (!p) return `<div class="field q-wide"><label>Details</label><input data-k="details" placeholder="Size, scope or anything we should know"></div>`;
+      const o = p.options || {}; let h = "";
+      if (o.colour) h += `<div class="field"><label>Colour</label><div class="q-sw">${o.colour.map((c, i) => { const col = ZS.colourById(c); return `<label title="${col.name}"><input type="radio" data-k="colour" name="c_${p.id}_${Math.random().toString(36).slice(2, 6)}" value="${col.name}" ${i ? "" : "checked"}><i style="background:${col.hex}"></i></label>`; }).join("")}</div></div>`;
+      if (o.gauge) h += `<div class="field"><label>Gauge (thickness)</label><select data-k="gauge">${o.gauge.map((g) => `<option ${g.id === "0.40" ? "selected" : ""}>${g.label}</option>`).join("")}</select></div>`;
+      if (o.size) h += `<div class="field"><label>Size</label><select data-k="size">${o.size.map((z) => `<option>${z.label}</option>`).join("")}</select></div>`;
+      if (isRoof(p)) h += `<div class="field"><label>Number of sheets</label><input data-k="sheets" type="number" min="1" value="20"></div><div class="field"><label>Length per sheet (m)</label><input data-k="length" type="number" min="0.5" step="0.1" value="4.2"></div>`;
+      else if (p.quoteOnly) h += `<div class="field"><label>Units</label><input data-k="qty" type="number" min="1" value="1"></div>`;
+      else h += `<div class="field"><label>Quantity <small class="muted">(${p.unit})</small></label><input data-k="qty" type="number" min="1" value="1"></div>`;
+      return h;
+    };
+    const addRow = (pid) => {
+      const row = document.createElement("div"); row.className = "q-item";
+      row.innerHTML = `<div class="q-top"><select data-k="product" aria-label="Product">${prodOptions}</select><button type="button" class="q-del" aria-label="Remove item">×</button></div><div class="q-spec"></div>`;
+      wrap.append(row);
+      const s = row.querySelector("select"), spec = row.querySelector(".q-spec");
+      const draw = () => { spec.innerHTML = s.value.startsWith("svc:") ? specFields(null) : s.value ? specFields(ZS.byId(s.value)) : ""; };
+      s.addEventListener("change", draw);
+      row.querySelector(".q-del").addEventListener("click", () => { if (wrap.children.length > 1) row.remove(); else { s.value = ""; draw(); } });
+      if (pid) s.value = pid; draw();
+    };
+    const describe = () => [...wrap.children].map((row) => {
+      const v = (k) => { const el = row.querySelector(`[data-k="${k}"]${k === "colour" ? ":checked" : ""}`); return el ? el.value : ""; };
+      const id = v("product"); if (!id) return null;
+      const name = id.startsWith("svc:") ? ZS.services.find((x) => "svc:" + x.id === id).name : ZS.byId(id).name;
+      const parts = [v("colour"), v("gauge"), v("size")].filter(Boolean);
+      if (v("sheets")) parts.push(`${v("sheets")} sheets × ${v("length")} m (${(+v("sheets") * +v("length")).toFixed(1)} m)`);
+      else if (v("qty")) parts.push(`qty ${v("qty")}`);
+      if (v("details")) parts.push(v("details"));
+      return `${name}${parts.length ? " – " + parts.join(", ") : ""}`;
+    }).filter(Boolean);
     const qp = new URLSearchParams(location.search);
-    if (qp.get("product")) sel.value = qp.get("product");
-    if (qp.get("service")) sel.value = "svc:" + qp.get("service");
+    addRow(qp.get("product") || (qp.get("service") ? "svc:" + qp.get("service") : ""));
+    $("#qAdd").addEventListener("click", () => addRow());
     $("#quoteForm").addEventListener("submit", (e) => {
       e.preventDefault();
+      const items = describe();
+      if (!items.length) { ZS.toast("Choose at least one product or service."); return; }
       const d = Object.fromEntries(new FormData(e.target));
       const list = JSON.parse(localStorage.getItem("zs_v1_enquiries") || "[]");
       const ref = "ENQ-" + String(Date.now()).slice(-6);
-      list.unshift({ ref, ...d, date: new Date().toISOString() });
+      list.unshift({ ref, name: d.name, phone: d.phone, email: d.email, location: d.location, product: items.join("; "), items, message: d.message, date: new Date().toISOString() });
       localStorage.setItem("zs_v1_enquiries", JSON.stringify(list));
-      e.target.reset();
+      e.target.reset(); wrap.innerHTML = ""; addRow();
       $("#formDone").hidden = false; $("#formDone").querySelector("b").textContent = ref;
       $("#formDone").scrollIntoView({ behavior: "smooth", block: "center" });
       ZS.toast("Enquiry sent. Our sales team will call you back shortly.");
     });
     $("#waSend").addEventListener("click", () => {
       const d = Object.fromEntries(new FormData($("#quoteForm")));
-      const p = d.product ? (ZS.byId(d.product)?.name || d.product) : "general enquiry";
-      open(ZS.waLink(`Hello ZS International,\nName: ${d.name || ""}\nPhone: ${d.phone || ""}\nInterested in: ${p}\nQuantity / size: ${d.qty || ""}\nDelivery to: ${d.location || ""}\n${d.message || ""}`), "_blank");
+      const items = describe();
+      open(ZS.waLink(`Hello ZS International, I'd like a quotation.\nName: ${d.name || ""}\nPhone: ${d.phone || ""}\nDelivery to: ${d.location || ""}\n\n${items.length ? items.map((x, i) => `${i + 1}. ${x}`).join("\n") : "General enquiry"}${d.message ? "\n\n" + d.message : ""}`), "_blank");
     });
   }
 

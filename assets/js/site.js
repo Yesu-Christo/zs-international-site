@@ -68,7 +68,7 @@
       <div class="demo-ribbon">Demo preview of the ${VER === "v2" ? "Version 2 (website, online shop and management system)" : "Version 1 (company website)"} for ZS International. Prices and stock are sample data. <a href="${BASE}index.html">Back to the demo hub</a></div>
       <div class="topbar"><div class="container">
         <div class="tb-left"><a href="tel:${C.phoneIntl}">${ZS.icon("phone")}${C.phoneDisplay}</a><a class="tb-hide" href="mailto:${C.email}">${ZS.icon("mail")}${C.email}</a><span class="tb-hide">${ZS.icon("pin")}Kumasi – Ejisu Road, Kumasi</span></div>
-        <div class="tb-right"><span class="tb-hide">${ZS.icon("clock")}Mon – Sat, 7:30 am – 5:30 pm</span>${VER === "v2" ? `<a href="account.html">${ZS.icon("user")}My orders</a>` : ""}</div>
+        <div class="tb-right"><span class="tb-hide">${ZS.icon("clock")}Mon – Sat, 7:30 am – 5:30 pm</span>${VER === "v2" ? `<a href="guides.html">${ZS.icon("spark")}Help & guides</a><a href="account.html">${ZS.icon("user")}My orders</a>` : ""}</div>
       </div></div>
       <header class="header" id="hdr"><div class="container">
         ${brand()}
@@ -86,7 +86,7 @@
       ? `<li><a href="shop.html?cat=roofing">Roofing sheets</a></li><li><a href="shop.html?cat=structural">Structural steel</a></li><li><a href="shop.html?cat=purlins">Purlins & tubes</a></li><li><a href="shop.html?cat=paints">3TREES paints</a></li><li><a href="shop.html?cat=machinery">Machinery</a></li>`
       : `<li><a href="products.html#roofing">Roofing sheets</a></li><li><a href="products.html#structural">Structural steel</a></li><li><a href="products.html#purlins">Purlins & tubes</a></li><li><a href="products.html#paints">3TREES paints</a></li><li><a href="products.html#machinery">Machinery</a></li>`;
     const socials = VER === "v2"
-      ? `<div class="socials">${[["fb", "Facebook"], ["ig", "Instagram"], ["tt", "TikTok"], ["in", "LinkedIn"], ["yt", "YouTube"]].map(([i, t]) => `<a href="#" aria-label="${t}" title="${t}">${ZS.icon(i)}</a>`).join("")}</div>`
+      ? `<div class="socials">${[["fb", "Facebook", "facebook"], ["ig", "Instagram", "instagram"], ["tt", "TikTok", "tiktok"], ["in", "LinkedIn", "linkedin"], ["yt", "YouTube", "youtube"]].map(([i, t, k]) => { const u = ((window.DB && DB.settings && (DB.settings().socials || {})[k]) || C.socials[k] || "").trim(); const live = /^https?:/.test(u); return `<a href="${live ? u : "contact.html#socials"}"${live ? ' target="_blank" rel="noopener"' : ""} aria-label="${t}" title="${t}">${ZS.icon(i)}</a>`; }).join("")}</div>`
       : "";
     const newsletter = VER === "v2"
       ? `<h4>Newsletter</h4><p>Price updates, new colours and site tips, once a month.</p><form class="nl-form" data-newsletter style="display:flex;gap:.5rem;margin-top:.8rem"><input class="input" type="email" required placeholder="Your email" aria-label="Email" style="background:#0f1d44;border-color:#22336a;color:#fff"><button class="btn btn-red btn-sm">Join</button></form>`
@@ -96,7 +96,7 @@
         <div class="footer-grid">
           <div>${brand()}<p style="margin-top:1.2rem;max-width:36ch">${C.about.split(", offering")[0]}. Steel, roofing, paints, machinery and steel structures under one roof.</p>${socials}</div>
           <div><h4>Products</h4><ul>${shopLinks}</ul></div>
-          <div><h4>Company</h4><ul><li><a href="about.html">About us</a></li><li><a href="services.html">Services</a></li>${VER === "v2" ? '<li><a href="projects.html">Projects</a></li><li><a href="track.html">Track order</a></li>' : ""}<li><a href="contact.html">Contact</a></li><li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms of service</a></li></ul></div>
+          <div><h4>Company</h4><ul><li><a href="about.html">About us</a></li><li><a href="services.html">Services</a></li>${VER === "v2" ? '<li><a href="projects.html">Projects</a></li><li><a href="track.html">Track order</a></li><li><a href="guides.html">Help & guides</a></li>' : ""}<li><a href="contact.html">Contact</a></li>${VER === "v2" ? '<li><a href="delivery.html">Delivery & returns</a></li>' : ""}<li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms of service</a></li></ul></div>
           <div><h4>Contact</h4><ul><li><a href="tel:${C.phoneIntl}">${C.phoneDisplay}</a></li>${C.salesLines.map((s) => `<li><a href="tel:${s.intl}">${s.display}</a></li>`).join("")}<li><a href="mailto:${C.email}">${C.email}</a></li></ul><div style="margin-top:1.4rem">${newsletter}</div></div>
         </div>
         <div class="footer-bottom"><span>© ${new Date().getFullYear()} ${C.name}. All rights reserved.</span><span>${VER === "v2" ? `<a href="admin/index.html" style="margin-right:1.2rem">Staff login</a>` : ""}Website by TOPMAN CODE</span></div>
@@ -141,9 +141,34 @@
       gsap.to(o, { v: end, duration: 1.6, ease: "power2.out", scrollTrigger: { trigger: el, start: "top 92%", once: true },
         onUpdate: () => (el.textContent = Math.round(o.v).toLocaleString() + suf) });
     });
-    const hero = document.querySelector(".hero-media img");
+    const hero = document.querySelector(".hero-media:not([data-slides]) img");
     if (hero) gsap.to(hero, { yPercent: 8, scale: 1.06, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
   };
+  // ---------------------------------------------------------------- slideshows (hero + galleries)
+  ZS.slides = (root) => {
+    const figs = [...root.querySelectorAll(":scope > figure")];
+    if (figs.length < 2 || root._zsSlides) return; root._zsSlides = true;
+    const host = root.closest("section") || root.parentElement;
+    const dots = host.querySelector("[data-dots]"), cap = host.querySelector("[data-caption]");
+    let i = 0, timer;
+    const show = (n) => {
+      i = (n + figs.length) % figs.length;
+      figs.forEach((f, k) => f.classList.toggle("on", k === i));
+      if (dots) [...dots.children].forEach((d, k) => d.classList.toggle("on", k === i));
+      if (cap) cap.textContent = figs[i].querySelector("figcaption")?.textContent || "";
+      const im = figs[(i + 1) % figs.length].querySelector("img"); if (im) im.loading = "eager";
+    };
+    if (dots) dots.innerHTML = figs.map((_, k) => `<button type="button" aria-label="Show slide ${k + 1}"></button>`).join("");
+    dots?.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { show([...dots.children].indexOf(b)); restart(); } });
+    host.querySelector("[data-prev]")?.addEventListener("click", () => { show(i - 1); restart(); });
+    host.querySelector("[data-next]")?.addEventListener("click", () => { show(i + 1); restart(); });
+    const restart = () => { clearInterval(timer); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(() => !document.hidden && show(i + 1), +(root.dataset.interval || 6000)); };
+    show(0); restart();
+  };
+  const initSlides = () => document.querySelectorAll("[data-slides]").forEach(ZS.slides);
+  if (document.readyState !== "loading") setTimeout(initSlides); else addEventListener("DOMContentLoaded", initSlides);
+  ZS.initSlides = initSlides;
+
   document.documentElement.classList.add("js-anim");
   addEventListener("load", ZS.animate);
 })();

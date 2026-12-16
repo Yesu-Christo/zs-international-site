@@ -1,6 +1,6 @@
 """Build Version 2 (website + online shop + customer self-service).  Run: python tools/build_v2.py
 The admin / business management system lives in v2/admin/ (hand-written SPA)."""
-from page import write, page_hero
+from page import store_section, write, page_hero
 import legal
 
 V = "v2"
@@ -16,13 +16,19 @@ def run(fn):
 write("v2/index.html", title="ZS International Limited | Roofing sheets, steel, paints & machinery in Kumasi", version=V, page="home", three=True,
       desc="Buy roofing sheets, H-beams, purlins, 3TREES paints and more online from ZS International, Ejisu – Kumasi. Pay with Paystack or MoMo, track your delivery.",
       body='''
-    <section class="hero hero-3d"><div class="hero-media" aria-hidden="true"><img src="../assets/img/photos/steel-frame-bw.webp" alt="" style="opacity:.35"></div>
+    <section class="hero hero-3d"><div class="hero-media hero-slides dim" data-slides data-interval="6500" aria-hidden="true">
+        <figure class="on"><img src="../assets/img/photos/steel-erection.webp" alt=""><figcaption>Steel structures, designed and built</figcaption></figure>
+        <figure><img src="../assets/img/photos/warehouse-roofs.webp" alt="" loading="lazy"><figcaption>Roofing for homes, estates and warehouses</figcaption></figure>
+        <figure><img src="../assets/img/photos/welding.webp" alt="" loading="lazy"><figcaption>Cutting, drilling and fabrication</figcaption></figure>
+        <figure><img src="../assets/img/photos/square-tubes.webp" alt="" loading="lazy"><figcaption>Hollow sections and purlins in stock</figcaption></figure>
+      </div>
       <div class="container">
         <div>
-          <span class="eyebrow" style="color:#9db6ff">Ejisu – Kumasi · Building materials online</span>
+          <span class="eyebrow" style="color:#9db6ff">Akwaaba · 欢迎 · Ejisu – Kumasi</span>
           <h1>Steel, roofing and paint, <em>ordered online.</em></h1>
           <p class="lead">Configure roofing sheets to your exact lengths, size beams in 3D, pay with Paystack or Mobile Money and track your delivery to site.</p>
           <div class="hero-cta"><a class="btn btn-red" href="shop.html">Shop materials <span data-icon="arrow"></span></a><a class="btn btn-ghost light" href="calculator.html">Roofing calculator</a></div>
+          <div class="hero-foot"><div class="hero-dots" data-dots></div><span class="hero-caption" data-caption></span></div>
           <div class="hero-tags"><span>Cut-to-length sheets</span><span>Paystack & MoMo</span><span>Order tracking</span><span>Delivery across Ghana</span></div>
         </div>
         <div class="stage-card">
@@ -59,6 +65,7 @@ write("v2/index.html", title="ZS International Limited | Roofing sheets, steel, 
       </div>
     </div></section>
 
+''' + store_section("product.html?id=") + '''
     <section class="section on-dark"><div class="container">
       <div class="section-head"><div><span class="eyebrow">Projects</span><h2 class="mb-0">Built with ZS steel</h2></div><a class="link-arrow" style="color:#9db6ff" href="projects.html">All projects <span data-icon="arrow"></span></a></div>
       <div class="grid grid-3" id="projects"></div>
@@ -197,7 +204,7 @@ write("v2/calculator.html", title="Roofing, paint & steel calculators" + T, vers
 
 # ------------------------------------------------------------ company pages
 write("v2/services.html", title="Services" + T, version=V, page="services",
-      desc="Roll-forming, steel processing, steel structures, machinery hire, paints and delivery.",
+      desc="Roll-forming, steel processing, steel structures, machinery sales, paints and delivery.",
       body=page_hero("What we do", "Services from yard to roof", "Processing, fabrication, construction and logistics that save you time and protect your budget.", [("Home", "index.html"), ("Services", None)]) +
       '<section class="section"><div class="container" id="svcList"></div></section>', scripts=run("services"))
 
@@ -234,6 +241,7 @@ write("v2/contact.html", title="Contact" + T, version=V, page="contact", desc="C
         <div class="info"><span class="ico" data-icon="mail"></span><div><b>Email</b><a href="mailto:sales@zsinternational.com.gh">sales@zsinternational.com.gh</a></div></div>
         <div class="info"><span class="ico" data-icon="pin"></span><div><b>Visit</b><span>PGC6+3X7, Kumasi – Ejisu Rd, Kumasi, Ghana</span></div></div>
         <div class="info"><span class="ico" data-icon="clock"></span><div style="flex:1"><b>Opening hours</b><div id="hours"></div></div></div>
+        <div class="info" id="socials"><span class="ico" data-icon="spark"></span><div><b>Follow us</b><span>Facebook, Instagram, TikTok, LinkedIn and YouTube pages are launching soon. Until then, <a href="https://wa.me/233545811111" target="_blank" rel="noopener" style="text-decoration:underline">chat with us on WhatsApp</a>.</span></div></div>
       </div></div></section>
     <section style="padding-bottom:5rem"><div class="container"><iframe class="map" title="ZS International location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=PGC6%2B3X7%2C%20Kumasi%2C%20Ghana&z=16&output=embed"></iframe></div></section>
     <style>@media(max-width:900px){#cwrap{grid-template-columns:1fr!important}}</style>''', scripts=run("contact"))
@@ -247,3 +255,6 @@ for slug, (t, html) in {**legal.PAGES, "delivery": ("Delivery & returns", DELIVE
     write(f"v2/{slug}.html", title=t + T, version=V, page=slug, desc=f"{t} for ZS International Limited.",
           body=page_hero("Legal" if slug != "delivery" else "Customer care", t, "Last updated December 2026. Demo draft, to be reviewed with ZS International before launch.") +
           f'<section class="section"><div class="container prose">{html}</div></section>', scripts=JS)
+
+import build_guides
+build_guides.build(lambda fn: run("announce"))

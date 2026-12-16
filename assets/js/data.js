@@ -37,14 +37,14 @@ ZS.categories = [
   { id: "structural", name: "Structural Steel", blurb: "H-beams, I-beams, angles, flats and plates for frames, columns, rafters and heavy foundations.", image: "assets/img/products/h-beam.webp", icon: "beam" },
   { id: "purlins", name: "Purlins & Hollow Sections", blurb: "C and Z purlins, square and rectangular tubes and galvanised pipes for roof structures and fabrication.", image: "assets/img/products/c-purlin.webp", icon: "tube" },
   { id: "paints", name: "Paints & Coatings", blurb: "Authorised 3TREES paints: interior emulsions, weatherproof exteriors, enamels, primers and waterproofing.", image: "assets/img/products/paint-emulsion.webp", icon: "paint" },
-  { id: "machinery", name: "Construction Machinery", blurb: "Excavators, wheel loaders and roll-forming machines for sale or hire, with operator support.", image: "assets/img/photos/excavator.webp", icon: "machine" },
+  { id: "machinery", name: "Construction Machinery", blurb: "Excavators, wheel loaders and roll-forming machines for sale, with delivery and after-sales support.", image: "assets/img/photos/excavator.webp", icon: "machine" },
 ];
 
 ZS.services = [
   { id: "rollforming", name: "Roofing Sheet Roll-Forming", text: "On-site roll-forming lines produce IBR, long-span, corrugated, self-lock and step-tile sheets cut precisely to your roof measurements, so there is less waste and fewer joints.", image: "assets/img/photos/roofing-install.webp" },
   { id: "processing", name: "Steel Processing", text: "Cutting, drilling, punching, bending and welding of beams, purlins, plates and tubes to your drawings, ready to install when it arrives on site.", image: "assets/img/photos/welding.webp" },
   { id: "structures", name: "Steel Structure Building", text: "Design, fabrication and erection of warehouses, factories, showrooms, steel houses and portal frames, from foundation bolts to the final roof sheet.", image: "assets/img/photos/steel-erection.webp" },
-  { id: "machinery", name: "Machinery Sales & Hire", text: "Excavators, wheel loaders and other equipment for sale or hire, with trained operators available for earthworks and site preparation.", image: "assets/img/photos/excavator-site.webp" },
+  { id: "machinery", name: "Machinery Sales", text: "Excavators, wheel loaders and roll-forming machines for sale, sourced from trusted manufacturers, with delivery, commissioning and after-sales support.", image: "assets/img/photos/excavator-site.webp" },
   { id: "paints", name: "Paint Supply & Colour Advice", text: "Interior, exterior and protective coatings with colour matching and quantity estimates for homes, estates and industrial steelwork.", image: "assets/img/photos/paint-cans.webp" },
   { id: "delivery", name: "Delivery Across Ghana", text: "Our trucks deliver long sheets and heavy steel from Kumasi to sites across Ashanti and the rest of Ghana, scheduled around your build.", image: "assets/img/photos/cranes-site.webp" },
 ];
@@ -188,6 +188,18 @@ ZS.products = [
     desc: "A tough high-gloss enamel for wood and metal: doors, windows, gates, railings and machinery.",
     specs: { "Finish": "High gloss", "Coverage": "12 m² per litre", "Surfaces": "Wood, metal", "Thinning": "Solvent" },
     options: { size: [ { id: "1", label: "1 L", f: 0.28 }, { id: "4", label: "4 L", f: 1 } ] } },
+  { id: "paint-forestcoat", sku: "PT-FRC", name: "3TREES ForestCoat Outdoor Protective Paint", brand: "3TREES", category: "paints", image: "assets/img/real/3trees-forestcoat.webp", real: true,
+    price: 620, unit: "per 20 kg bucket", stock: 120, reorder: 25, badge: "In store now",
+    short: "Water-based outdoor protective paint: weather-proof and anti-corrosion.",
+    desc: "3TREES ForestCoat is a water-based outdoor universal protective paint for walls, fences and metalwork. It is weather-proof and anti-corrosion, easy to apply and low-odour.",
+    specs: { "Base": "Water-based", "Protection": "Weather-proof & anti-corrosion", "Odour": "Low odour", "Use": "Exterior walls, fences, metal" },
+    options: { size: [ { id: "20", label: "20 kg", f: 1 } ] } },
+  { id: "paint-starrysky", sku: "PT-SSR", name: "3TREES Starry Sky Rubber Roof Waterproof Coating", brand: "3TREES", category: "paints", image: "assets/img/real/3trees-starry-sky.webp", real: true,
+    price: 690, unit: "per 20 kg bucket", stock: 70, reorder: 15, badge: "In store now",
+    short: "Grey rubber waterproof coating for roofs: elastic, anti-cracking, walkable.",
+    desc: "Starry Sky Gray is a water-based rubber roof waterproof coating. It stays elastic to resist cracking, stands up to sun and weather, and can be walked on without sticking once dry.",
+    specs: { "Colour": "Starry sky grey", "Base": "Water-based rubber", "Properties": "Elastic, anti-cracking, anti-ageing", "Use": "Roofs, slabs, gutters" },
+    options: { size: [ { id: "20", label: "20 kg", f: 1 } ] } },
   { id: "paint-primer", sku: "PT-RXP", name: "Red Oxide Steel Primer", category: "paints", image: "assets/img/products/paint-primer.webp",
     price: 165, unit: "per 4 L tin", stock: 300, reorder: 50,
     short: "Anti-corrosion primer for beams, purlins and all structural steel.",
@@ -209,15 +221,15 @@ ZS.products = [
 
   // ---------------- Machinery
   { id: "excavator", sku: "MC-EXC", name: "Hydraulic Excavator (20–25 t)", category: "machinery", image: "assets/img/photos/excavator.webp",
-    price: 0, unit: "sale or hire", stock: 3, reorder: 1, quoteOnly: true, badge: "Sale & hire",
+    price: 0, unit: "per machine", stock: 3, reorder: 1, quoteOnly: true,
     short: "Crawler excavators for earthworks, foundations and quarrying.",
-    desc: "20–25 tonne crawler excavators for bulk earthworks, foundations, trenching and loading. Available to buy, or to hire by the day or week with an operator.",
-    specs: { "Operating weight": "20–25 t", "Bucket": "1.0–1.2 m³", "Hire": "Daily / weekly / monthly", "Operator": "Available" } },
-  { id: "loader", sku: "MC-LDR", name: "Wheel Loader (5 t)", category: "machinery", image: "assets/img/photos/backhoe.webp",
-    price: 0, unit: "sale or hire", stock: 2, reorder: 1, quoteOnly: true,
+    desc: "20–25 tonne crawler excavators for bulk earthworks, foundations, trenching and loading. Supplied new, with delivery to site and after-sales support.",
+    specs: { "Operating weight": "20–25 t", "Bucket": "1.0–1.2 m³", "Sale": "New units", "Support": "Delivery & after-sales" } },
+  { id: "loader", sku: "MC-LDR", name: "XCMG ZL50GN Wheel Loader (5 t)", category: "machinery", image: "assets/img/real/xcmg-zl50gn-loader.webp", real: true, badge: "In store now",
+    price: 0, unit: "per machine", stock: 2, reorder: 1, quoteOnly: true,
     short: "Front loaders for moving sand, gravel and aggregate on site.",
-    desc: "5-tonne wheel loaders for loading trucks and moving sand, gravel, laterite and aggregate on construction and quarry sites.",
-    specs: { "Rated load": "5 t", "Bucket": "3 m³", "Hire": "Daily / weekly", "Operator": "Available" } },
+    desc: "The XCMG ZL50GN is a 5-tonne wheel loader for loading trucks and moving sand, gravel, laterite and aggregate on construction and quarry sites. Supplied new, with delivery and after-sales support.",
+    specs: { "Rated load": "5 t", "Bucket": "3 m³", "Sale": "New units", "Support": "Delivery & after-sales" } },
   { id: "rollformer", sku: "MC-RFM", name: "Roofing Sheet Roll-Forming Machine", category: "machinery", image: "assets/img/photos/roofing-install.webp",
     price: 0, unit: "per machine", stock: 1, reorder: 0, quoteOnly: true,
     short: "IBR, corrugated and step-tile forming lines for new roofing businesses.",
@@ -229,7 +241,7 @@ ZS.projects = [
   { title: "Two-bay warehouse, Ejisu", type: "Steel structure", image: "assets/img/photos/steel-erection.webp", stats: "1,800 m² · H-beam portal frames" },
   { title: "Residential estate roofing, Kumasi", type: "Roofing", image: "assets/img/photos/red-roof-house.webp", stats: "46 homes · brick-red step tile" },
   { title: "Industrial shed, Kumasi – Accra Rd", type: "Fabrication", image: "assets/img/photos/warehouse-roofs.webp", stats: "Z purlins · long-span aluzinc" },
-  { title: "Site preparation, Ashanti Region", type: "Machinery", image: "assets/img/photos/excavator-site.webp", stats: "Excavator + loader hire · 6 weeks" },
+  { title: "Roofing contractor fit-out, Ejisu", type: "Machinery", image: "assets/img/photos/excavator-site.webp", stats: "Wheel loader supplied · delivered & commissioned" },
 ];
 
 ZS.testimonials = [

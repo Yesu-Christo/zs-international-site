@@ -3,7 +3,7 @@
    the shape of every record here mirrors the planned collections. */
 window.DB = (() => {
   const NS = "zs_v2_";
-  const VERSION = 5;
+  const VERSION = 7;
   const get = (k, d = null) => { try { const v = localStorage.getItem(NS + k); return v ? JSON.parse(v) : d; } catch { return d; } };
   const set = (k, v) => { localStorage.setItem(NS + k, JSON.stringify(v)); dispatchEvent(new CustomEvent("db:change", { detail: k })); return v; };
 
@@ -100,7 +100,7 @@ window.DB = (() => {
     const quotations = [
       { id: "QT-3310", date: iso(daysAgo(5)), customer: customers[0].id, customerName: customers[0].name, items: [{ pid: "h-beam", name: "H-Beam (Wide Flange) 200 × 200", qty: 48, price: 5550 }, { pid: "z-purlin", name: "Z Purlin Z200", qty: 160, price: 358 }, { pid: "roof-longspan", name: "Long-Span 0.45 mm charcoal", qty: 1400, price: 93 }], status: "Sent", validUntil: iso(daysAgo(-2)), note: "Two-bay warehouse, Ejisu industrial area" },
       { id: "QT-3311", date: iso(daysAgo(2)), customer: customers[3].id, customerName: customers[3].name, items: [{ pid: "roof-steptile", name: "Step Tile 0.40 mm brick red", qty: 2600, price: 103 }], status: "Accepted", validUntil: iso(daysAgo(-5)), note: "Estate phase 2: 22 houses" },
-      { id: "QT-3312", date: iso(daysAgo(1)), customer: customers[14].id, customerName: customers[14].name, items: [{ pid: "excavator", name: "Excavator hire (with operator), 10 days", qty: 10, price: 4200 }], status: "Draft", validUntil: iso(daysAgo(-6)), note: "Site clearing at Juaben" },
+      { id: "QT-3312", date: iso(daysAgo(1)), customer: customers[14].id, customerName: customers[14].name, items: [{ pid: "excavator", name: "Hydraulic Excavator (22 t), new", qty: 1, price: 1185000 }], status: "Draft", validUntil: iso(daysAgo(-6)), note: "Delivery to Juaben site, incl. commissioning" },
     ];
     const jobs = [
       { id: "JOB-781", order: orders[orders.length - 1]?.id, type: "Roll-forming", spec: "IBR 0.40 mm brick red · 64 × 4.8 m", machine: "IBR line 1", status: "In production", due: iso(daysAgo(-1)), operator: "Kwesi A." },
