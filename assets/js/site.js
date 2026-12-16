@@ -101,7 +101,7 @@
           <div><h4>Company</h4><ul><li><a href="about.html">About us</a></li><li><a href="services.html">Services</a></li>${VER === "v2" ? '<li><a href="projects.html">Projects</a></li><li><a href="track.html">Track order</a></li><li><a href="guides.html">Help & guides</a></li>' : ""}<li><a href="contact.html">Contact</a></li>${VER === "v2" ? '<li><a href="delivery.html">Delivery & returns</a></li>' : ""}<li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms of service</a></li></ul></div>
           <div><h4>Contact</h4><ul><li><a href="tel:${C.phoneIntl}">${C.phoneDisplay}</a></li>${C.salesLines.map((s) => `<li><a href="tel:${s.intl}">${s.display}</a></li>`).join("")}<li><a href="mailto:${C.email}">${C.email}</a></li></ul><div style="margin-top:1.4rem">${newsletter}</div></div>
         </div>
-        <div class="footer-bottom"><span>© ${new Date().getFullYear()} ${C.name}. All rights reserved.</span><span>${VER === "v2" ? `<a href="admin/index.html" style="margin-right:1.2rem">Staff login</a>` : ""}Website by TOPMAN CODE</span></div>
+        <div class="footer-bottom"><span>© ${new Date().getFullYear()} ${C.name}. All rights reserved.</span><span>${VER === "v2" ? `` : ""}Website by TOPMAN CODE</span></div>
       </div></footer>
       <a class="wa-float" href="${ZS.waLink("Hello ZS International, I would like to make an enquiry.")}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${WA}</a>
       <div class="toasts" id="toasts"></div>`;

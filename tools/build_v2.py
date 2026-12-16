@@ -1,5 +1,5 @@
 """Build Version 2 (website + online shop + customer self-service).  Run: python tools/build_v2.py
-The admin / business management system lives in v2/admin/ (hand-written SPA)."""
+The admin / business management system is v2/zscontrol.html (hand-written SPA, not linked from the public site)."""
 from page import store_section, write, page_hero
 import legal
 

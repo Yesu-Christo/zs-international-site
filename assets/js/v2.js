@@ -278,6 +278,7 @@ window.V2 = (() => {
 
   // ---------------------------------------------------------------- checkout
   function checkout() {
+    if (!DB.cartLines().length && qs.get("tour") === "checkout") { const p = ZS.byId("roof-ibr"); DB.addToCart(p.id, { colour: p.options.colour[0], gauge: "0.40", length: 4.2, sheets: 20 }, 84); setTimeout(() => ZS.toast("We added a sample item to your cart so you can follow the guide"), 900); }
     const lines = DB.cartLines();
     if (!lines.length) { $("#co").innerHTML = `<div class="empty">${I("cart")}<h3>Your cart is empty</h3><a class="btn" href="shop.html">Go to shop</a></div>`; return; }
     const st = S();

@@ -47,7 +47,7 @@
   function login(msg = "") {
     const users = DB.get("users", []).filter((u) => u.active !== false);
     document.body.innerHTML = `<div class="login">
-      <div class="login-art"><div class="flex center gap"><img src="../../assets/img/logo/zs-mark.svg" width="56" alt=""><div><b style="font-family:var(--font-display);font-size:1.1rem">ZS INTERNATIONAL</b><br><small style="letter-spacing:.2em;color:#8fa0c8">BUSINESS SYSTEM</small></div></div>
+      <div class="login-art"><div class="flex center gap"><img src="../assets/img/logo/zs-mark.svg" width="56" alt=""><div><b style="font-family:var(--font-display);font-size:1.1rem">ZS INTERNATIONAL</b><br><small style="letter-spacing:.2em;color:#8fa0c8">BUSINESS SYSTEM</small></div></div>
         <div><h1>Run the yard, the shop and the books from one screen.</h1><p>Orders, inventory, quotations, invoices, processing jobs, suppliers, finance and analytics, connected to the website in real time.</p></div>
         <small style="color:#6f7ea6">Demo build by TOPMAN CODE · data is sample data stored in this browser</small></div>
       <div class="login-form"><form id="lf">
@@ -57,7 +57,7 @@
         <div class="field"><label>Password</label><input id="lpw" name="password" class="input" type="password" required autocomplete="current-password"></div>
         <button class="btn btn-red btn-block">Sign in</button>
         <div class="login-demo"><small class="muted">Demo: fill in a department's login (password <b>${DEMO_PW}</b> unless it was changed)</small><div class="role-pick">${users.map((u) => `<button type="button" data-em="${esc(u.email)}">${esc(u.role)}</button>`).join("")}</div></div>
-        <a class="link-arrow" href="../index.html" style="justify-self:center">${I("arrow")} Back to the website</a></form></div></div>`;
+        <a class="link-arrow" href="index.html" style="justify-self:center">${I("arrow")} Back to the website</a></form></div></div>`;
     $(".login-demo").onclick = (e) => { const b = e.target.closest("[data-em]"); if (!b) return; $("#lem").value = b.dataset.em; $("#lpw").value = DEMO_PW; $$(".login-demo button").forEach((x) => x.classList.toggle("on", x === b)); };
     $("#lf").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -78,9 +78,9 @@
     const msgs = DB.get("messages", []).filter((m) => m.status === "New").length + JSON.parse(localStorage.getItem("zs_v1_enquiries") || "[]").length;
     const badge = { orders: pending, inventory: low, messages: msgs };
     document.body.innerHTML = `<div class="adm">
-      <aside class="adm-side" id="side"><div class="adm-brand"><img src="../../assets/img/logo/zs-mark.svg" alt=""><div><b>ZS INTERNATIONAL</b><small>Business system</small></div></div>
+      <aside class="adm-side" id="side"><div class="adm-brand"><img src="../assets/img/logo/zs-mark.svg" alt=""><div><b>ZS INTERNATIONAL</b><small>Business system</small></div></div>
         <nav class="adm-nav">${NAV.map(([g, items]) => { const its = items.filter(([k]) => can(k)); return its.length ? `<h6>${g}</h6>` + its.map(([k, t, ic]) => `<a href="#${k}" data-r="${k}">${I(ic)}${t}${badge[k] ? `<span class="pill">${badge[k]}</span>` : ""}</a>`).join("") : ""; }).join("")}
-          <h6>Website</h6><a href="../index.html" target="_blank">${I("arrowUR")}Open the shop</a></nav>
+          <h6>Website</h6><a href="index.html" target="_blank">${I("arrowUR")}Open the shop</a></nav>
         <div class="adm-user"><a href="#profile" class="adm-me" title="My profile">${avatar(u)}<div><b>${esc(u.name)}</b><small>${esc(u.role)}</small></div></a><button id="out">Sign out</button></div></aside>
       <div class="adm-main"><div class="adm-top"><button class="icon-btn adm-menu" id="menu">${I("menu")}</button><h1 id="title"></h1><span class="sp"></span>
         <label class="search"><span>${I("search")}</span><input class="input" id="gq" placeholder="Search orders, customers, products"></label>
@@ -205,7 +205,7 @@
   let logoCache = null;
   async function logoPng() {
     if (logoCache) return logoCache;
-    const im = new Image(); im.src = "../../assets/img/logo/zs-mark.svg"; await im.decode();
+    const im = new Image(); im.src = "../assets/img/logo/zs-mark.svg"; await im.decode();
     const c = document.createElement("canvas"); c.width = 480; c.height = 400; c.getContext("2d").drawImage(im, 0, 0, 480, 400);
     return (logoCache = c.toDataURL("image/png"));
   }
@@ -261,7 +261,7 @@
       <table class="tbl"><thead><tr><th>Item</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead><tbody>${o.items.map((i) => `<tr><td>${esc(i.name)}<br><small class="muted">${esc(i.label || DB.optLabel(ZS.byId(i.pid) || {}, i.opt || {}))}</small></td><td class="r">${i.qty}</td><td class="r">${M(i.qty * i.price)}</td></tr>`).join("")}
       <tr><td colspan="2">Delivery${o.fee ? " + processing" : ""}</td><td class="r">${M(o.delivery + (o.fee || 0))}</td></tr><tr><td colspan="2"><b>Total</b></td><td class="r"><b>${M(o.total)}</b></td></tr><tr><td colspan="2">Paid</td><td class="r">${M(o.paid)}</td></tr></tbody></table>
       <div class="form-row"><div class="field"><label>Update status</label><select class="input" id="oS">${STATUSES.map((s) => `<option ${s === o.status ? "selected" : ""}>${s}</option>`).join("")}</select></div><div class="field"><label>Record payment (GH₵)</label><input class="input" id="oP" type="number" placeholder="${(o.total - o.paid).toFixed(2)}"></div></div>
-      <div class="flex gap wrap"><button class="btn btn-sm" id="oSave">Save changes</button><a class="btn btn-ghost btn-sm" target="_blank" href="../invoice.html?id=${o.id}">${o.paid >= o.total ? "Receipt" : "Invoice"} / print</a><button class="btn btn-ghost btn-sm" id="oMail">${I("mail")} Email receipt</button><a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${wa(`Hello ${o.customerName.split(" ")[0]}, your ZS International order ${o.id} is now: ${o.status}. Track it here: zsinternational.com.gh/track`)}">${ZS.waIcon} Update customer</a></div>
+      <div class="flex gap wrap"><button class="btn btn-sm" id="oSave">Save changes</button><a class="btn btn-ghost btn-sm" target="_blank" href="invoice.html?id=${o.id}">${o.paid >= o.total ? "Receipt" : "Invoice"} / print</a><button class="btn btn-ghost btn-sm" id="oMail">${I("mail")} Email receipt</button><a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${wa(`Hello ${o.customerName.split(" ")[0]}, your ZS International order ${o.id} is now: ${o.status}. Track it here: zsinternational.com.gh/track`)}">${ZS.waIcon} Update customer</a></div>
       <div><h4 style="font-family:var(--font-body);font-size:.9rem">Timeline</h4>${(o.timeline || []).map((t) => `<div class="flex between" style="padding:.4rem 0;border-bottom:1px dashed var(--line);font-size:.88rem"><span>${t.s}</span><small class="muted">${fmtD(t.at, 1)}</small></div>`).join("")}</div>
       ${o.notes ? `<div class="alert">${esc(o.notes)}</div>` : ""}`);
     $("#oSave").onclick = () => { const patch = {}; const s = $("#oS").value; if (s !== o.status) patch.status = s; const p = +$("#oP").value; if (p) patch.paid = Math.min(o.total, o.paid + p); if (p && o.status === "New") patch.status = "Paid"; if (Object.keys(patch).length) { DB.updateOrder(o.id, patch, me().name); ZS.toast("Order updated"); route(); openOrder(o.id); } };
@@ -294,7 +294,7 @@
     $("#pc").oninput = (e) => { const c = DB.get("customers", []).find((x) => x.name === e.target.value); if (c) $("#pph").value = c.phone; };
     $("#pf").onsubmit = (e) => { e.preventDefault(); if (!cart.length) return ZS.toast("Add at least one item"); const t = draw(), credit = $("#pm").value.startsWith("Credit"), z = DB.settings().deliveryZones[+$("#pd").value];
       const o = DB.placeOrder({ customerName: $("#pc").value || "Walk-in customer", phone: $("#pph").value || "—", town: "Ejisu", zone: z.zone, channel: "Walk-in", payment: $("#pm").value, items: cart, subtotal: t.sub, fee: 0, delivery: t.fee, total: t.sub + t.fee, status: credit ? "Processing" : "Paid", paid: credit ? 0 : t.sub + t.fee });
-      DB.log(me().name, `POS sale ${o.id} (${M(o.total)}, ${o.payment})`); ZS.toast(`Sale ${o.id} recorded`); open(`../invoice.html?id=${o.id}`, "_blank"); route(); };
+      DB.log(me().name, `POS sale ${o.id} (${M(o.total)}, ${o.payment})`); ZS.toast(`Sale ${o.id} recorded`); open(`invoice.html?id=${o.id}`, "_blank"); route(); };
     draw();
   } };
 
@@ -311,7 +311,7 @@
       $("#qPrint").onclick = () => { save(); const w = open("", "_blank"); w.document.write(`<title>${q.id}</title><body style="font-family:Arial;padding:40px;color:#15181d"><h2 style="color:#0a1a3f">ZS INTERNATIONAL LIMITED — QUOTATION ${q.id}</h2><p>${esc(q.customerName)} · ${fmtD(q.date)}</p><table style="width:100%;border-collapse:collapse" border="1" cellpadding="8"><tr><th align="left">Item</th><th>Qty</th><th align="right">Unit</th><th align="right">Amount</th></tr>${q.items.map((i) => `<tr><td>${esc(i.name)} ${esc(i.spec || "")}</td><td align="center">${esc(i.qty)}</td><td align="right">${M(i.price)}</td><td align="right">${M((+i.qty || 0) * i.price)}</td></tr>`).join("")}<tr><td colspan="3" align="right"><b>Total</b></td><td align="right"><b>${M(q.items.reduce((a, i) => a + (+i.qty || 0) * i.price, 0))}</b></td></tr></table><p style="color:#6b7380">Valid for 14 days. PGC6+3X7, Kumasi – Ejisu Rd · 054 581 1111</p><script>print()<\/script>`); };
       $("#qConv").onclick = () => { save("Accepted"); const items = q.items.filter((i) => !String(i.pid).startsWith("svc:")).map((i) => ({ pid: i.pid, name: i.name, label: i.spec || "", opt: {}, qty: +i.qty || 1, price: i.price })); const sub = items.reduce((a, i) => a + i.qty * i.price, 0);
         const o = DB.placeOrder({ customerName: q.customerName, phone: q.phone || "—", town: q.site || "", channel: "Phone", payment: "Bank transfer", items, subtotal: sub, fee: 0, delivery: 0, total: sub, status: "New", paid: 0, quote: q.id });
-        DB.log(me().name, `Converted ${q.id} to order/invoice ${o.id}`); ZS.toast(`Invoice created for ${o.id}`); open(`../invoice.html?id=${o.id}`, "_blank"); draw(); closeDrawer(); };
+        DB.log(me().name, `Converted ${q.id} to order/invoice ${o.id}`); ZS.toast(`Invoice created for ${o.id}`); open(`invoice.html?id=${o.id}`, "_blank"); draw(); closeDrawer(); };
     };
   } };
 
@@ -345,7 +345,7 @@
         <div class="form-row"><div class="field"><label>Badge</label><input name="badge" value="${esc(p.badge || "")}" placeholder="e.g. Best seller"></div><div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" name="featured" ${p.featured ? "checked" : ""}> Feature on home page</label></div></div>
         <div class="field"><label>Short description</label><input name="short" value="${esc(p.short)}"></div>
         <div class="field"><label>Full description</label><textarea name="desc">${esc(p.desc)}</textarea></div>
-        <div class="flex gap"><button class="btn btn-sm">Save product</button>${id ? `<a class="btn btn-ghost btn-sm" target="_blank" href="../product.html?id=${p.id}">View on website</a>` : ""}</div></form>`);
+        <div class="flex gap"><button class="btn btn-sm">Save product</button>${id ? `<a class="btn btn-ghost btn-sm" target="_blank" href="product.html?id=${p.id}">View on website</a>` : ""}</div></form>`);
       let newImg = null;
       $("#peFile").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; newImg = await shrink(f); $("#peImg").src = newImg; };
       $("#pe").onsubmit = (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
@@ -462,19 +462,19 @@
       let body = "";
       if (tab === "products") {
         const p = DB.get("products", []).find((x) => x.id === pid); const list = [p.image, ...(p.photo ? [p.photo] : []), ...(p.gallery || [])];
-        body = `<div class="crd-h"><div><h3>${esc(p.name)}</h3><small>The first image is the main picture in the shop. The rest show in the product's photo carousel.</small></div><div class="toolbar"><select id="mProd">${ZS.categories.map((c) => `<optgroup label="${c.name}">${DB.get("products", []).filter((x) => x.category === c.id).map((x) => `<option value="${x.id}" ${x.id === pid ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("")}</select><button class="btn btn-red btn-sm" data-add>+ Add photos</button><a class="btn btn-ghost btn-sm" target="_blank" href="../product.html?id=${p.id}">View on site</a></div></div>
+        body = `<div class="crd-h"><div><h3>${esc(p.name)}</h3><small>The first image is the main picture in the shop. The rest show in the product's photo carousel.</small></div><div class="toolbar"><select id="mProd">${ZS.categories.map((c) => `<optgroup label="${c.name}">${DB.get("products", []).filter((x) => x.category === c.id).map((x) => `<option value="${x.id}" ${x.id === pid ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</optgroup>`).join("")}</select><button class="btn btn-red btn-sm" data-add>+ Add photos</button><a class="btn btn-ghost btn-sm" target="_blank" href="product.html?id=${p.id}">View on site</a></div></div>
           <div class="m-grid">${list.map((src, i) => tile(src, i, list.length, "main")).join("")}</div>`;
       } else if (tab === "projects") {
         const m = media();
-        body = `<div class="crd-h"><div><h3>${m.projects.length} projects</h3><small>Shown on the Projects page. The first three also appear on the home page.</small></div><div class="toolbar"><button class="btn btn-red btn-sm" data-add>+ Add project</button><a class="btn btn-ghost btn-sm" target="_blank" href="../projects.html">View on site</a></div></div>
+        body = `<div class="crd-h"><div><h3>${m.projects.length} projects</h3><small>Shown on the Projects page. The first three also appear on the home page.</small></div><div class="toolbar"><button class="btn btn-red btn-sm" data-add>+ Add project</button><a class="btn btn-ghost btn-sm" target="_blank" href="projects.html">View on site</a></div></div>
           <div class="m-grid wide">${m.projects.map((x, i) => tile(x.image, i, m.projects.length, `<div class="m-fields"><input class="input" data-f="title" value="${esc(x.title)}" placeholder="Project title"><div class="form-row"><input class="input" data-f="type" value="${esc(x.type)}" placeholder="Type, e.g. Roofing"><input class="input" data-f="stats" value="${esc(x.stats)}" placeholder="Key facts"></div></div>`)).join("")}</div>`;
       } else if (tab === "hero") {
         const m = media();
-        body = `<div class="crd-h"><div><h3>${m.hero.length} slides</h3><small>The slideshow behind the home page headline. Wide landscape photos work best.</small></div><div class="toolbar"><button class="btn btn-red btn-sm" data-add>+ Add slides</button><a class="btn btn-ghost btn-sm" target="_blank" href="../index.html">View on site</a></div></div>
+        body = `<div class="crd-h"><div><h3>${m.hero.length} slides</h3><small>The slideshow behind the home page headline. Wide landscape photos work best.</small></div><div class="toolbar"><button class="btn btn-red btn-sm" data-add>+ Add slides</button><a class="btn btn-ghost btn-sm" target="_blank" href="index.html">View on site</a></div></div>
           <div class="m-grid wide">${m.hero.map((x, i) => tile(x.src, i, m.hero.length, `<div class="m-fields"><input class="input" data-f="caption" value="${esc(x.caption || "")}" placeholder="Caption"></div>`, x.video)).join("")}</div>`;
       } else {
         const m = media();
-        body = `<div class="crd-h"><div><h3>Service photos</h3><small>One photo per service on the Services page.</small></div><a class="btn btn-ghost btn-sm" target="_blank" href="../services.html">View on site</a></div>
+        body = `<div class="crd-h"><div><h3>Service photos</h3><small>One photo per service on the Services page.</small></div><a class="btn btn-ghost btn-sm" target="_blank" href="services.html">View on site</a></div>
           <div class="m-grid wide">${ZS.services.map((x, i) => `<div class="m-tile" data-i="${i}"><div class="m-img"><img src="${ZS.img(m.services[x.id] || x.image)}" alt=""></div><div class="m-fields"><b>${esc(x.name)}</b></div><div class="m-act"><span class="sp"></span><button type="button" class="btn btn-ghost btn-xs" data-rep>Replace</button>${m.services[x.id] ? '<button type="button" class="btn btn-ghost btn-xs" data-reset>Use original</button>' : ""}</div></div>`).join("")}</div>`;
       }
       v.innerHTML = `<div class="tabs m-tabs">${tabs.map(([k, t]) => `<button data-t="${k}" class="${k === tab ? "on" : ""}">${t}</button>`).join("")}</div><div class="crd">${body}</div><small class="muted">Photos are resized and compressed when you upload them. This demo keeps them in the browser (about ${storeKB()} KB used of roughly 5,000 KB); the live system stores them in cloud storage.</small>`;
@@ -522,7 +522,7 @@
         <button class="btn btn-sm">Publish changes</button></form>
       <div class="crd"><div class="crd-h"><h3>Social media starter plan</h3><small>ZS has no social accounts yet. Recommended launch set:</small></div>
         <ul class="ticks"><li><span><b>Facebook + WhatsApp Business catalogue</b>: where Ghanaian contractors already ask for prices</span></li><li><span><b>TikTok + Instagram Reels</b>: roll-forming and roof installation videos, the most shareable content in the trade</span></li><li><span><b>LinkedIn</b>: company page for steel structure tenders and corporate buyers</span></li><li><span><b>YouTube</b>: buying guides (gauge, profiles, colours) that rank on Google</span></li><li><span><b>Google Business Profile</b>: reviews and map pin for "roofing sheets Kumasi" searches</span></li></ul>
-        <a class="btn btn-ghost btn-sm" href="../index.html" target="_blank">Preview website</a></div></div>`;
+        <a class="btn btn-ghost btn-sm" href="index.html" target="_blank">Preview website</a></div></div>`;
     $("#wf").onsubmit = (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); const st2 = DB.settings(); st2.announcement = d.announcement; st2.socials = Object.fromEntries(Object.entries(d).filter(([k]) => k.startsWith("s_")).map(([k, val]) => [k.slice(2), val])); DB.set("settings", st2); DB.log(me().name, "Updated website announcement and social links"); ZS.toast("Website updated"); };
   } };
 

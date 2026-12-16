@@ -81,7 +81,7 @@ html = f'''<!DOCTYPE html>
       <div class="body"><span class="tag">VERSION 2</span><h2>Online shop + business system</h2>
         <p class="muted mb-0">Everything in Version 1, plus selling online and running stock, sales, production and finance from one connected system.</p>
         <ul class="ticks" style="margin:.4rem 0"><li>Shop, 3D configurator and calculators</li><li>Paystack or WhatsApp + MoMo checkout, tracking</li><li>Admin: inventory, invoices, analytics exports, organogram</li></ul>
-        <div class="links"><a class="btn btn-red" href="v2/index.html">Open the shop</a><a class="btn btn-dark" href="v2/admin/index.html">Open the admin system</a></div></div></article>
+        <div class="links"><a class="btn btn-red" href="v2/index.html">Open the shop</a><a class="btn btn-dark" href="v2/zscontrol.html">Open the admin system</a></div></div></article>
   </div></section>
 
   <section class="section bg-soft"><div class="container">
@@ -91,7 +91,7 @@ html = f'''<!DOCTYPE html>
       <li><b>Price a roof</b>Use the <a href="v2/calculator.html" style="text-decoration:underline">roofing calculator</a> and add the sheets straight to the cart.</li>
       <li><b>Check out two ways</b>Pay with the Paystack demo, or send the order to WhatsApp and pay by MoMo with no fee.</li>
       <li><b>Track the order</b>Use the order number on the <a href="v2/track.html" style="text-decoration:underline">tracking page</a> and open the receipt.</li>
-      <li><b>Run the business</b>Sign in to the <a href="v2/admin/index.html" style="text-decoration:underline">admin system</a>, move the order along and change a price.</li>
+      <li><b>Run the business</b>Sign in to the <a href="v2/zscontrol.html" style="text-decoration:underline">admin system</a>, move the order along and change a price.</li>
       <li><b>Export the numbers</b>In Sales analytics, download the most-sold products report as PDF or PowerPoint.</li>
     </ol>
   </div></section>

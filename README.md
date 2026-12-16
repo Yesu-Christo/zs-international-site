@@ -7,7 +7,7 @@ Open `index.html` (the demo hub) to choose a version and see the side-by-side co
 | | What it is | Start here |
 |---|---|---|
 | **Version 1** | Company website: products, services, about, map, contact, quotation requests by form or WhatsApp. | `v1/index.html` |
-| **Version 2** | Online shop + business management system. | `v2/index.html`, `v2/admin/index.html` |
+| **Version 2** | Online shop + business management system. | `v2/index.html`, `v2/zscontrol.html` |
 
 ## Version 2 highlights
 
@@ -31,7 +31,7 @@ Open `index.html` (the demo hub) to choose a version and see the side-by-side co
 ```
 index.html, credits.html   demo hub and image credits (generated)
 v1/                         Version 1 pages (generated)
-v2/                         Version 2 pages (generated); v2/admin/index.html is hand-written
+v2/                         Version 2 pages (generated); v2/zscontrol.html (admin, reached only by typing the address) is hand-written
 assets/css                  base.css (site), admin.css (business system)
 assets/js                   data.js (catalogue), store.js (demo database), site.js, v1.js, v2.js,
                             viewer3d.js (three.js configurator), admin.js (business system)
